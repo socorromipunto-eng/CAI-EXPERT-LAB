@@ -61,3 +61,17 @@ If sensitive material appears, stop sharing the artifact. Record the affected re
 Include the commit SHA, sector ID, requirement or test ID, component path, expected result, observed result and a minimal synthetic example. State whether the observation came from documentation, a local run or CI. Keep unresolved failures visible when recording recovery.
 
 The diagrams describe design intent. A verified Git signature identifies a signed revision. It does not authenticate an operational approver. Local checksums cannot independently prove log completeness. The Rust examples do not deploy MCP servers or establish key custody, service isolation, external anchoring or regulatory compliance. Deployment remains on HOLD.
+
+## Repository tooling and document export
+
+See the [tool catalogue](tools/README.md) and [actual interface register](CAI-Engine/implementation/TOOL-INTERFACES.md).
+Run document compilation, mutation checks and demos in an isolated checkout
+using reviewed dependencies. Never include untracked customer material,
+private keys, live incident records or credentials in a compilation. The
+review builder uses tracked Markdown and local repository diagrams; review
+its content and recorded source hashes before any disclosure. A Word review
+edition is not a filed or approved deposit. Retain prior output directories;
+do not use packaging as a cleanup operation. Use a dedicated disposable
+runtime for demonstrations; an initialized reference MCP server may write
+local state during startup or tool calls. No tool in this register expands
+the owner's authority or establishes a production security boundary.

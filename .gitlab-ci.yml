@@ -8,13 +8,13 @@ build_document:
 
   before_script:
     - apt-get update
-    - apt-get install -y pandoc
+    - apt-get install -y pandoc python3 inkscape
 
   script:
     - pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/build-publication.ps1
 
   artifacts:
-    when: always
+    when: on_success
     expire_in: 1 week
     paths:
       - output/

@@ -10,10 +10,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-SRC = Path(sys.argv[1])
-TESTS = sys.argv[2:]
 
 MUTANTS = [
     ("gates: AI confidence '<' -> '<='", "gates.py", "action.ai_confidence < AI_MIN_CONFIDENCE", "action.ai_confidence <= AI_MIN_CONFIDENCE"),
@@ -30,9 +30,9 @@ MUTANTS = [
     ("core: MODEL permits HARDENING", "core.py", "State.MODEL: {ActionCategory.OBSERVE},", "State.MODEL: {ActionCategory.OBSERVE, ActionCategory.HARDENING},"),
     ("core: extra transition MODEL->DETECT", "core.py", "State.MODEL: [State.HARDEN],", "State.MODEL: [State.HARDEN, State.DETECT],"),
     ("core: EVICT no longer needs safety_approved", "core.py", '["malicious_presence_confirmed", "safety_approved"]', '["malicious_presence_confirmed"]'),
-    ("core: telemetry accepts any domain", "core.py", "if self.domain not in VALID_DOMAINS:", "if False:"),
+    ("core: telemetry accepts any domain", "core.py", "if not isinstance(self.domain, str) or self.domain not in VALID_DOMAINS:", "if not isinstance(self.domain, str):"),
     ("evidence: prev_hash not checked", "evidence.py", 'if body.get("prev_hash") != prev:', "if False:"),
-    ("evidence: record hash not checked", "evidence.py", "if _record_hash(body) != stored:", "if False:"),
+    ("evidence: record hash not checked", "evidence.py", 'if actual != rec["record_hash"]:', "if False:"),
     ("eu: high-risk floor 0.90 -> 0.89", "eu_ai_act.py", "HIGH_MIN_CONFIDENCE = 0.90", "HIGH_MIN_CONFIDENCE = 0.89"),
     ("eu: drift limit 0.15 -> 0.16", "eu_ai_act.py", "MAX_DRIFT = 0.15", "MAX_DRIFT = 0.16"),
     ("eu: Annex III(2) ignores safety_component", "eu_ai_act.py", "if ctx.is_critical_infrastructure() and ctx.safety_component:", "if ctx.is_critical_infrastructure():"),
@@ -47,24 +47,90 @@ MUTANTS = [
 ]
 
 
-def run(tmp: Path) -> bool:
-    res = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *TESTS],
-                         cwd=tmp, capture_output=True, text=True, timeout=600)
-    return res.returncode != 0          # True = some test failed = mutant killed
+
+def classify(returncode, report):
+    """Do not count missing tests, infrastructure errors or collection errors as kills."""
+    if not report.is_file():
+        return "ERROR"
+    try:
+        results = ET.parse(report).getroot()
+    except ET.ParseError:
+        return "ERROR"
+    cases = list(results.iter("testcase"))
+    if not cases or any(case.find("error") is not None for case in cases):
+        return "ERROR"
+    failures = sum(case.find("failure") is not None for case in cases)
+    executed = sum(case.find("skipped") is None for case in cases)
+    if returncode == 1 and failures:
+        return "KILLED"
+    if returncode == 0 and not failures and executed:
+        return "SURVIVED"
+    return "ERROR"
 
 
-killed = 0
-for name, fname, old, new in MUTANTS:
-    with tempfile.TemporaryDirectory() as d:
-        tmp = Path(d) / "impl"
-        shutil.copytree(SRC, tmp, ignore=shutil.ignore_patterns("__pycache__", "cai_runtime"))
-        f = tmp / "cai_engine" / fname
-        text = f.read_text(encoding="utf-8")
-        if text.count(old) != 1:
-            print(f"SKIP  {name}  (pattern found {text.count(old)} times)")
-            continue
-        f.write_text(text.replace(old, new), encoding="utf-8")
-        k = run(tmp)
-        killed += k
-        print(("KILLED   " if k else "SURVIVED ") + name)
-print(f"\nkilled {killed} of {len(MUTANTS)}")
+def run(tmp, tests):
+    report = tmp / "mutation-result.xml"
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+             f"--junitxml={report}", *tests],
+            cwd=tmp, capture_output=True, encoding="utf-8", errors="replace", timeout=600,
+        )
+    except subprocess.TimeoutExpired:
+        return "ERROR"
+    outcome = classify(result.returncode, report)
+    if outcome == "ERROR":
+        print((result.stdout + result.stderr)[-4000:])
+    return outcome
+
+
+def main():
+    if len(sys.argv) < 3:
+        print(__doc__)
+        return 2
+    src = Path(sys.argv[1]).resolve()
+    tests = sys.argv[2:]
+    if not (src / "cai_engine").is_dir():
+        raise ValueError("Expected engine implementation directory")
+    # Only explicit relative test files/directories inside this copy.
+    for test in tests:
+        p = (src / test.split("::", 1)[0]).resolve()
+        if not p.is_relative_to(src / "tests") or not p.exists():
+            raise ValueError(f"Test selection outside local tests: {test}")
+    root = src.parents[1]
+    def copied(directory):
+        tmp = Path(directory) / "CAI-Engine" / "implementation"
+        shutil.copytree(src, tmp, ignore=shutil.ignore_patterns(
+            "__pycache__", "cai_runtime", ".pytest_cache", ".venv", "mutation-result.xml"))
+        shutil.copytree(root / "docs", Path(directory) / "docs")
+        return tmp
+    with tempfile.TemporaryDirectory() as directory:
+        baseline = run(copied(directory), tests)
+    if baseline != "SURVIVED":
+        print(f"BASELINE FAILED: {baseline}. No mutation score.")
+        return 1
+    counts = Counter()
+    for name, fname, old, new in MUTANTS:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = copied(directory)
+            file = tmp / "cai_engine" / fname
+            source = file.read_text(encoding="utf-8")
+            if source.count(old) != 1:
+                outcome = "INVALID"
+            else:
+                changed = source.replace(old, new)
+                try:
+                    compile(changed, str(file), "exec")
+                except SyntaxError:
+                    outcome = "INVALID"
+                else:
+                    file.write_text(changed, encoding="utf-8")
+                    outcome = run(tmp, tests)
+            counts[outcome] += 1
+            print(f"{outcome:9} {name}", flush=True)
+    print("Mutation outcomes:", dict(counts), "total:", len(MUTANTS))
+    return 0 if counts["KILLED"] == len(MUTANTS) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

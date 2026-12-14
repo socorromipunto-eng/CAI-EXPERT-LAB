@@ -195,6 +195,28 @@ do not repair missing runtime controls or assert that local tests establish
 regulatory compliance, authenticated approval, complete evidence or operational
 readiness. The framework remains Core v0.1 research preview.
 
+## Historical publication reconciliation — 2026-12-14
+
+[Publication record](../../audits/PUBLICATION-RECONCILIATION-2026-12-14.md)
+records the 20 commits reachable from main after the October batch, through
+`ee1c1b2aa1c7f2af4e1b60844360816340e7e67f`. It is an expressly dated
+observation of Git history, not a retroactive authorization or a replacement
+for the Dual Audit Pipeline. The original approval statements and historical
+results remain unchanged.
+
+The present published evidence comprises the PR #1 offline governed LLM
+package, PR #3 engine and sector corrections, PR #4 audit and model record,
+and PR #5 sixteen-sector design and Rust laboratory. The earlier seven
+expected failures are historical; four remain in the current baseline.
+See the [current-state record](../REPOSITORY-STATUS.md) for exact limits.
+
+CHG-CAI-REPOSITORY-DOCS-005 proposes navigation, tool descriptions,
+publication-builder and tool-gate corrections. The
+[change record](../../audits/CHG-CAI-REPOSITORY-DOCS-005.md) defines affected
+paths, evidence, review and rollback. This entry does not change Core v0.1,
+the lifecycle, engine rules, regional or legal authority. Approval and
+publication of this candidate are separate human decisions.
+
 Status  
 
 Status: Draft – Evolution Traceability Register Established  

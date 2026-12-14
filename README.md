@@ -76,13 +76,27 @@ plan](labs/ai/sector-mcp/review/VERIFICATION.md) separates 144 synthetic
 calculations from domain validation. No new service is activated.
 See the [PR #5 assessment](audits/CHG-CAI-PR5-002.md) for remaining gaps.
 
+## Published repository evidence
+
+[Current-state reconciliation](docs/REPOSITORY-STATUS.md) ·
+[16-sector traceability](docs/SECTOR-TRACEABILITY.md) ·
+[Tool catalogue](tools/README.md) · [Change and audit register](audits/README.md)
+
+PR #5 was merged into main on 2026-12-14. The pinned baseline and CI receipts
+are recorded in the reconciliation. The four historical engine expected
+failures and the remaining sector domain-validation gates are not closed by
+that merge.
+
 ## Where to find what
 
 | What | Where |
 |---|---|
 | Framework core: definition, architecture, governance | [`docs/CORE/`](docs/CORE/) |
 | Regional baselines | [`docs/USA/`](docs/USA/) · [`docs/EU/`](docs/EU/) |
-| USA sector profiles | [`docs/USA/sectors/`](docs/USA/sectors/) |
+| USA sector profiles | [Current applications](docs/USA/sector-frameworks/) · [Historical overlay documents](docs/USA/sectors/) |
+| Sector evidence, diagrams and Rust | [Traceability](docs/SECTOR-TRACEABILITY.md) · [Laboratory](labs/ai/sector-mcp/) |
+| Governed LLM offline package | [G08–G13](labs/ai/governed-llm/) |
+| Tools, changes and evidence | [Tools](tools/README.md) · [Audit index](audits/README.md) |
 | Applied labs (USA sectors, Mexico) | [`labs/`](labs/) |
 | **Execution engine — Python source** | [`CAI-Engine/implementation/cai_engine/`](CAI-Engine/implementation/cai_engine/) |
 | Engine guide: install, commands, MCP server | [`CAI-Engine/implementation/README.md`](CAI-Engine/implementation/README.md) |
@@ -171,7 +185,9 @@ docs/
   USA/         USA baseline + sectors/ (Energy, Nuclear, Healthcare, Financial, …)
   EU/          EU governance overlays and risk/proportionality model
   EXTERNAL/    white papers and foundational architecture
-labs/          applied scenarios (Mexico, USA sectors, EU)
+labs/          applied scenarios, offline G08–G13, Rust sector laboratory
+audits/        scoped change and evidence records
+tools/         document packaging, structural and mutation checks
 legal/         IP, ownership, commercial-use, attribution and confidentiality
 CAI-Engine/              engine design documents
   implementation/        the executable engine (Python)

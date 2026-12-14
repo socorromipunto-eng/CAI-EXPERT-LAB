@@ -214,8 +214,13 @@ def verify(src, dst):
     return words(src) == words(dst)
 
 if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        raise SystemExit(2)
+    failed = False
     for p in sys.argv[1:]:
         src = pathlib.Path(p).read_text(encoding='utf-8')
         dst = convert(src)
         ok = verify(src, dst)
+        failed |= not ok
         print(('OK   ' if ok else 'FAIL ') + p, sum(1 for l in dst.split('\n') if re.match(r'^#{1,6} ', l)), 'headings')
+    raise SystemExit(int(failed))

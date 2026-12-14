@@ -149,10 +149,11 @@ python -m cai_engine report --out report.md # Markdown execution/assurance repor
 
 ## Governing an AI (EU AI Act + NIST AI RMF)
 
-The point of the engine for AI: an AI system (an LLM, a model, an agent) never
-acts directly. It submits a **proposal** — a recommended action plus its
-confidence, explanation, provenance, drift indicator and deployment context —
-and the engine governs it through two layers before anything happens:
+The intended governance model requires an AI system to submit a **proposal**.
+The reference engine only evaluates proposals actually submitted to it. Each
+proposal contains a recommended action plus its confidence, explanation,
+provenance, drift indicator and deployment context. Evaluation uses two local
+layers:
 
 1. **EU AI Act layer** (Regulation (EU) 2024/1689) — classifies the decision
    into a risk tier and applies the matching articles:
@@ -165,8 +166,9 @@ and the engine governs it through two layers before anything happens:
 2. **CAI Engine layer** — state constraints, safety gates, human oversight.
 
 The final decision is the **strictest of the two** (DENY wins, then ESCALATE to
-human). AI is advisory only: it can never bypass a gate or force a transition,
-and a high-risk decision always needs a human. Every governed decision is
+human). AI is advisory in the design. For submitted proposals the implemented gates
+apply; the engine cannot prevent actions through another route. High-risk
+local decisions require the implemented oversight path. Every governed decision is
 written to the hash-chained evidence log with full traceability to **EU AI Act
 articles** and **NIST AI RMF functions** (GOVERN / MAP / MEASURE / MANAGE).
 
@@ -213,15 +215,16 @@ python -m cai_engine govern examples/ai_minimal.json --jurisdiction USA   # forc
 ## Run it on AI (MCP server)
 
 The engine can run as a **Model Context Protocol (MCP) server**, so an AI
-client — Claude Desktop, or any MCP client — must route its proposed actions
-through the governance runtime before acting. The AI calls `cai_govern`; the
-engine returns EXECUTED, BLOCKED, or PENDING_APPROVAL and logs the decision.
+client — Claude Desktop, or another compatible MCP client — can submit
+proposals to the local evaluator. It cannot enforce use of this route.
+The AI calls `cai_govern`; the engine returns EXECUTED, BLOCKED, or PENDING_APPROVAL and logs the decision.
 
 Tools exposed: `cai_status`, `cai_govern`, `cai_verify`, `cai_report`.
 
 The MCP server has **no approval tool**. The AI client is the party being
 governed, so it cannot approve its own proposals. A `PENDING_APPROVAL` decision
-is approved or denied only by a human at the local CLI
+can be approved or denied using the local CLI by an authorized human operator;
+the CLI itself does not authenticate that person
 (`python -m cai_engine approve <id> --by "<name>"`).
 
 The MCP server is the one component with a dependency (the core stays
@@ -247,8 +250,9 @@ Wire it into Claude Desktop — edit `claude_desktop_config.json`
 }
 ```
 
-Restart Claude Desktop; the `cai_*` tools appear, and the AI's actions can be
-governed before they run.
+After authorized configuration, the four local tools can evaluate submitted
+proposals. Do not connect this reference runtime to real systems. See the
+[interface register](TOOL-INTERFACES.md) for inputs, side effects and limits.
 
 ## Layout
 

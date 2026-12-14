@@ -109,6 +109,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -B tools/repository-check.py
+          python -B tools/test-tools.py
           python -B labs/ai/sector-mcp/review/check.py
           cd labs/ai/governed-llm
           sed 's/|/  /' SHA256SUMS.txt | sha256sum --check --quiet
