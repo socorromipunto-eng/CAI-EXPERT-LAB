@@ -2,7 +2,7 @@
 
 **Status:** Draft, research and simulation profile; not an implementation or compliance claim.
 **Sector key:** `government_facilities`
-**Engine directory value only (see the co-SRMA distinction below)** General Services Administration
+**Co-SRMAs in the April 2024 snapshot** DHS and GSA
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
 ## 1. Scope and decision boundary
@@ -77,7 +77,7 @@ The following uploaded sources support the **assessment method and evidence ques
 | ICS Monitoring Technology Considerations, pp. 2–3 | Asset/traffic baselines, unauthorized-link detection, safe response, and monitoring-tool isolation. | Guidance only; no live process change is authorized by this document. |
 | NCCIC ICS-CERT Defense in Depth, pp. 15, 27, 39 | Zones/conduits, remote access, logging, layered controls, and detection limitations. | Guidance; site architecture and current source status must be verified. |
 | ICS Application Whitelisting Guide, pp. 3–5 | Vendor compatibility, emergency/degraded modes, administrator bypass, and lifecycle/safety review. | Does not authorize deployment or configuration change. |
-| NSM-22 (sector directory in repository) | Identifies the taxonomy. The single engine label omits a co-SRMA listed in the 2024 text. | Verify the controlling primary text and current agency assignment before publication; a project mapping is not legal authority. |
+| NSM-22 (sector directory in repository) | Identifies the taxonomy. The corrected directory includes both agencies in the 2024 designation. | Verify the controlling primary text and current agency assignment before publication; a project mapping is not legal authority. |
 
 Sector-specific statutes, regulations, directives, contracts, and agency guidance are **not asserted here**. Add them only after verifying the current primary text, effective date, scope, covered entity/asset, and competent reviewer disposition.
 
@@ -124,7 +124,7 @@ A forged occupancy or access alert leads to a building lockout that blocks respo
 
 ### Authority and implementation evidence
 
-[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Government Services and Facilities** under **DHS and GSA** in its 30 April 2024 text. The pinned software uses `government_facilities` with display name Government Facilities, agency string **General Services Administration**, consequence **HIGH** and `ot_intensive=False`. **Traceability discrepancy.** The engine stores one agency. The 30 April 2024 memorandum names two. Retain the software identifier for reproducibility. The agency label and its equality test cannot establish a complete designation. Review any change to code, downstream consumers and tests separately.
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Government Services and Facilities** under **DHS and GSA** in its 30 April 2024 text. The pinned software uses `government_facilities` with display name Government Facilities, agency string **General Services Administration**, consequence **HIGH** and `ot_intensive=False`. **Historical reconciliation.** CHG-CAI-PR5-002 now displays **DHS and GSA**. The old label above describes the pinned baseline. The sector key, gate thresholds and OT flag are unchanged. Consumers comparing the old label must migrate to the stable key.
 
 [Sector source](https://origin-www.gsa.gov/system/files/P100%202024%20Final%20%281%29.pdf) — GSA P100 2024, building automation provisions for covered facilities. Confirm ownership, lease responsibility, project edition and tenant policy before applying it.
 
@@ -228,3 +228,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 | T-GOVF-03 | Missing facility-ownership field → applicability determination remains `HOLD`. |
 | T-GOVF-04 | Building drawing labeled sensitive → rejected from unapproved model and logged without content leakage. |
 | T-GOVF-05 | Simulate power/network outage and verify manual access/evacuation procedure. |
+
+### Laboratory handoff for Government Services and Facilities
+
+[Deployment lab-us-govf-01](../../../labs/ai/sector-mcp/sectors/cai-usa-government-facilities.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/government_facilities-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/government_facilities-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| GOVF-R01 | `usa.govf.site_overlap` | `PREREQUISITE_MISSING` | Site token, four status intervals and overlap calculation |
+| GOVF-R02 | `usa.govf.shift_binding` | `SHIFT_SCOPE_MISMATCH` | Role tokens, assignment times and expiry evidence |
+| GOVF-R03 | `usa.govf.docket_difference` | `DOCKET_GAP` | Receipt set, discrepancy list and owner acknowledgement |
+
+**Review boundary.** Tenant service owner + facilities must resolve discrepancies in continuity of a public service across a building outage. No credentials, access changes or relocation. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

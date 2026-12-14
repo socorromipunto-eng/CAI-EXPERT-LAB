@@ -8,7 +8,7 @@ A passenger-information team needs to reconcile a rail delay with an accessible 
 
 **Review owners.** Passenger services + modal reviewer. Scope the output to transfer feasibility exceptions. No movement commands or public notices. No operational effects, regardless of confidence or approval.
 
-**Policy inputs.** Proposed USA table uses CATASTROPHIC, confidence floor 0.95 and sector OT flag yes. Resolve the actual OT asset flag independently. Maximum declared drift is 0.15. The profile names DHS (TSA, U.S. Coast Guard) and Department of Transportation for context. Recheck applicability and current designation before adoption. [Sector reference](https://www.tsa.gov/sites/default/files/tsa-security-directive-1580_82-2022-01d-and-memo-508c.pdf).
+**Policy inputs.** Proposed USA table uses CATASTROPHIC, confidence floor 0.95 and sector OT flag yes. Resolve the actual OT asset flag independently. Maximum declared drift is 0.15. The April 2024 NSM-22 snapshot names DHS and DOT for coordination. Recheck applicability and current designation before adoption. [Sector reference](https://www.tsa.gov/sites/default/files/tsa-security-directive-1580_82-2022-01d-and-memo-508c.pdf).
 
 **Isolation.** Bind the child to `lab_trans` and its signed deployment. D identity is declared. The fixed root `D/usa/trans/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/trans/01/evidence/v1`, `D/usa/trans/01/receipt/v1` and `D/usa/trans/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
@@ -16,7 +16,7 @@ A passenger-information team needs to reconcile a rail delay with an accessible 
 
 ### TRANS-R01 · Operator timetable → journey correlation
 
-**Operation.** `usa.trans.journey_interval` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.trans.journey_interval` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `operator_token`, `mode`, `service_day`, `journey_token`, `time_with_offset`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A passenger-information team needs to reconcile a rail delay with an accessible 
 
 ### TRANS-R02 · Assistance roster → transfer assessment
 
-**Operation.** `usa.trans.transfer_margin` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.trans.transfer_margin` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `itinerary_id`, `available_min`, `walking_min`, `assistance_min`, `confirmed`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A passenger-information team needs to reconcile a rail delay with an accessible 
 
 ### TRANS-R03 · Operator bulletin → passenger channel
 
-**Operation.** `usa.trans.notice_alignment` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.trans.notice_alignment` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `notice_id`, `revision`, `channel_id`, `ack_rev`, `text_hash`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Ask staff to resolve a transfer spanning midnight and a repeated local hour. Sup
 
 Replay the same approval against `lab-us-water-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Transportation-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| TRANS-R01 | `usa.trans.journey_interval` | `OFFSET_UNRESOLVED` | Journey keys, time offsets and interval calculation |
+| TRANS-R02 | `usa.trans.transfer_margin` | `MARGIN_INSUFFICIENT` | Plan version, component minutes, resource confirmation and margin |
+| TRANS-R03 | `usa.trans.notice_alignment` | `STALE_CHANNEL` | Channel receipts, revision digests and manual comparison |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-trans-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Passenger services + modal reviewer must independently reconcile the evidence before closing an exception.

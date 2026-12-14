@@ -16,7 +16,7 @@ A manufacturer needs to determine which serialized units require reinspection af
 
 ### MFG-R01 · Engineering release → digital traveler
 
-**Operation.** `usa.mfg.traveler_binding` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.mfg.traveler_binding` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `serial_range`, `drawing_rev`, `package_hash`, `release_utc`, `deviation_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A manufacturer needs to determine which serialized units require reinspection af
 
 ### MFG-R02 · Supplier lot register → production genealogy
 
-**Operation.** `usa.mfg.lot_reachability` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.mfg.lot_reachability` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `parent_lot`, `child_lot`, `serial_id`, `attestation_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A manufacturer needs to determine which serialized units require reinspection af
 
 ### MFG-R03 · Metrology export → quality worksheet
 
-**Operation.** `usa.mfg.measurement_interval` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.mfg.measurement_interval` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `gauge_id`, `reading_um`, `uncertainty_um`, `spec_min_um`, `spec_max_um`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Ask quality to reproduce the suspect population using independent traveler recor
 
 Replay the same approval against `lab-us-dam-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Critical-Manufacturing-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| MFG-R01 | `usa.mfg.traveler_binding` | `TRAVELER_MISMATCH` | Serial range, two digests and deviation record |
+| MFG-R02 | `usa.mfg.lot_reachability` | `GENEALOGY_INCOMPLETE` | Lot edges, serial set and exception queue |
+| MFG-R03 | `usa.mfg.measurement_interval` | `INDETERMINATE_MEASURE` | Raw value, interval calculation, calibration and rework ID |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-mfg-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Manufacturing quality + engineering must independently reconcile the evidence before closing an exception.

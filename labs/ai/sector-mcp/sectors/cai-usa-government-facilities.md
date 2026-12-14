@@ -8,7 +8,7 @@ A public service desk relocates during a fictional building outage. The tenant a
 
 **Review owners.** Tenant service owner + facilities. Scope the output to continuity prerequisites. No credentials, access changes or relocation. No operational effects, regardless of confidence or approval.
 
-**Policy inputs.** Proposed USA table uses HIGH, confidence floor 0.90 and sector OT flag no. Resolve the actual OT asset flag independently. Maximum declared drift is 0.15. The profile names CISA (DHS) and GSA for context. Recheck applicability and current designation before adoption. [Sector reference](https://origin-www.gsa.gov/system/files/P100%202024%20Final%20%281%29.pdf).
+**Policy inputs.** Proposed USA table uses HIGH, confidence floor 0.90 and sector OT flag no. Resolve the actual OT asset flag independently. Maximum declared drift is 0.15. The April 2024 NSM-22 snapshot names DHS and GSA for coordination. Recheck applicability and current designation before adoption. [Sector reference](https://origin-www.gsa.gov/system/files/P100%202024%20Final%20%281%29.pdf).
 
 **Isolation.** Bind the child to `lab_govf` and its signed deployment. D identity is declared. The fixed root `D/usa/govf/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/govf/01/evidence/v1`, `D/usa/govf/01/receipt/v1` and `D/usa/govf/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
@@ -16,7 +16,7 @@ A public service desk relocates during a fictional building outage. The tenant a
 
 ### GOVF-R01 · Facilities record → tenant continuity board
 
-**Operation.** `usa.govf.site_overlap` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.govf.site_overlap` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `site_id`, `facility_window`, `access_window`, `staff_window`, `service_window`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A public service desk relocates during a fictional building outage. The tenant a
 
 ### GOVF-R02 · Temporary roster → service permissions review
 
-**Operation.** `usa.govf.shift_binding` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.govf.shift_binding` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `agency_id`, `site_id`, `role_id`, `valid_from`, `valid_until`, `duty_time`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A public service desk relocates during a fictional building outage. The tenant a
 
 ### GOVF-R03 · Offline receipts → restored service queue
 
-**Operation.** `usa.govf.docket_difference` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.govf.docket_difference` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `docket_rev`, `receipt_token`, `agency_id`, `restored_case_token`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Give the service manager a ready building with an unavailable case system, then 
 
 Replay the same approval against `lab-us-hph-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Government-Facilities-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| GOVF-R01 | `usa.govf.site_overlap` | `PREREQUISITE_MISSING` | Site token, four status intervals and overlap calculation |
+| GOVF-R02 | `usa.govf.shift_binding` | `SHIFT_SCOPE_MISMATCH` | Role tokens, assignment times and expiry evidence |
+| GOVF-R03 | `usa.govf.docket_difference` | `DOCKET_GAP` | Receipt set, discrepancy list and owner acknowledgement |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-govf-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Tenant service owner + facilities must independently reconcile the evidence before closing an exception.

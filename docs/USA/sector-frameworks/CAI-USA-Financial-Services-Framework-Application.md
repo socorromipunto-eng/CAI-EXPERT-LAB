@@ -244,3 +244,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Financial Services
+
+[Deployment lab-us-fin-01](../../../labs/ai/sector-mcp/sectors/cai-usa-financial-services.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/financial_services-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/financial_services-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| FIN-R01 | `usa.fin.retry_identity` | `RETRY_CONFLICT` | Payload fingerprints, key, unique count and review ID |
+| FIN-R02 | `usa.fin.currency_balance` | `CURRENCY_BREAK` | Currency partitions, signed amounts and correction links |
+| FIN-R03 | `usa.fin.finality_review` | `FINALITY_UNPROVEN` | State chronology, final code and distinct role tokens |
+
+**Review boundary.** Independent reconciler + treasury must resolve discrepancies in reconciliation of a payment batch after delayed acknowledgements. No payments, settlement or account freezes. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

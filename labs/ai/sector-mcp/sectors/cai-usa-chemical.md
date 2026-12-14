@@ -16,7 +16,7 @@ A quality engineer must decide which batches need manual investigation after an 
 
 ### CHEM-R01 · Instrument registry → historian extract
 
-**Operation.** `usa.chem.calibration_window` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.chem.calibration_window` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `plant_id`, `tag_id`, `cert_id`, `acquired_utc`, `uncertainty_ms`, `valid_from`, `valid_until`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A quality engineer must decide which batches need manual investigation after an 
 
 ### CHEM-R02 · Sample intake → laboratory result join
 
-**Operation.** `usa.chem.assay_binding` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.chem.assay_binding` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `site_id`, `lot_id`, `specimen_id`, `method_rev`, `basis`, `accession`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A quality engineer must decide which batches need manual investigation after an 
 
 ### CHEM-R03 · Recipe history → quality review queue
 
-**Operation.** `usa.chem.recipe_history` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.chem.recipe_history` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `batch_start`, `recipe_rev`, `effective_from`, `change_id`, `reviewer_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Ask the process engineer to distinguish a certificate valid now from one valid a
 
 Replay the same approval against `lab-us-cf-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Chemical-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| CHEM-R01 | `usa.chem.calibration_window` | `CERT_INTERVAL_AMBIGUOUS` | Calibration intervals, raw time bounds and exclusion ledger |
+| CHEM-R02 | `usa.chem.assay_binding` | `ASSAY_BASIS_CONFLICT` | Accession pair, method ID and mismatch reason |
+| CHEM-R03 | `usa.chem.recipe_history` | `REVISION_NOT_EFFECTIVE` | Revision timeline, ticket scope and two role IDs |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-chem-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Quality lead + process safety must independently reconcile the evidence before closing an exception.

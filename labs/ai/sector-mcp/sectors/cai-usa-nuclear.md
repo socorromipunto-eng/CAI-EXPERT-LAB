@@ -16,7 +16,7 @@ A records custodian prepares a wholly fictitious, non-sensitive training package
 
 ### NUC-R01 · Document master → training package
 
-**Operation.** `usa.nuc.edition_history` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.nuc.edition_history` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `exercise_id`, `event_utc`, `document_token`, `edition`, `effective_utc`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A records custodian prepares a wholly fictitious, non-sensitive training package
 
 ### NUC-R02 · Qualification roster → review assignment
 
-**Operation.** `usa.nuc.reviewer_distinct` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.nuc.reviewer_distinct` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `author_token`, `reviewer_token`, `discipline`, `valid_until`, `review_utc`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A records custodian prepares a wholly fictitious, non-sensitive training package
 
 ### NUC-R03 · Evidence inventory → completeness statement
 
-**Operation.** `usa.nuc.manifest_coverage` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.nuc.manifest_coverage` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `manifest_rev`, `required_ids`, `supplied_ids`, `withdrawal_ids`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Give the independent reviewer a superseded training form, an apparently complete
 
 Replay the same approval against `lab-us-trans-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Nuclear-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| NUC-R01 | `usa.nuc.edition_history` | `EDITION_NOT_EFFECTIVE` | Edition history, effective interval and amendment record |
+| NUC-R02 | `usa.nuc.reviewer_distinct` | `SELF_REVIEW_CONFLICT` | Pseudonymous role bindings and valid-time evidence |
+| NUC-R03 | `usa.nuc.manifest_coverage` | `RECORD_WITHDRAWN` | Manifest version, set difference, withdrawal and succession links |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-nuc-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Records custodian + independent QA must independently reconcile the evidence before closing an exception.

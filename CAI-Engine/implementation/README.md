@@ -5,7 +5,7 @@ operational layer of the Cybersecurity Artificial Intelligence Framework (CAI).
 
 It turns the framework's documented design into a running, auditable program:
 the seven-stage lifecycle as a strict **state machine**, with **policy
-evaluation**, authoritative **safety gates**, **human oversight**, and an
+evaluation**, authoritative **safety gates**, **human oversight**, and a
 **hash-chained evidence log** that detects edits to individual records.
 
 > Framework author: **Antonio José Socorro Marín**, Creator of CAI-EXPERT-LAB.
@@ -13,7 +13,7 @@ evaluation**, authoritative **safety gates**, **human oversight**, and an
 
 ## Requirements
 
-- **Python 3.11+** only. No third-party packages, no Node.js, no network access.
+- The core uses **Python 3.11+** and its standard library. The optional MCP interface and the test tools have separate dependencies.
 - Tested on Python 3.11, 3.12 and 3.13.
 
 ## Install
@@ -98,22 +98,21 @@ are rejected rather than coerced. Rejected input is audited without retaining
 the full invalid raw object. `TELEMETRY_REJECTED` for an invalid event object
 records `event_id` and errors; non-object input has no fabricated event ID.
 
-Approval reloads the current state and re-evaluates the original decision;
-failure preserves the pending action. Legacy governed pending records without
-the original approval context must be resubmitted. This does not authenticate
-the `--by` name or implement approval expiry, epochs or anchored persistence.
-The demo's `fixture-operator` label is synthetic. `EXECUTED` in this reference
-implementation records a governed decision; it does not demonstrate a live
-external actuator. Spec CAI-ENG-SEC-001 remains PROPOSED.
+The engine records an expiry for each new pending approval. Its default
+lifetime is 300 seconds. At or after expiry the approval path refuses it.
+Revalidation checks the current state and the saved proposal. A caller-supplied
+`--by` value is a label. An `EXECUTED` record is local to this model.
+The ingestion defaults allow 300 seconds of age and 60 seconds of future
+clock skew. That check does not bind an authenticated source, incident and
+fresh event to every decision. Missing-sector escalation is tested for
+selected OT and destructive contexts. See [the code](cai_engine/engine.py)
+and [regression matrix](tests/TEST_SPECIFICATION_MATRIX.py).
 
-The integrated test expectation is 705 collected cases: 698 passed and seven
-strict expected failures, with the full canonical suite observed passing on Linux / Python 3.12
-for this correction candidate. Windows and the remaining CI environments
-require their own runs. Remaining gaps cover
-three tail-truncation cases, whole-chain rewriting, omitted-sector oversight,
-approval expiry and telemetry freshness. A passing suite does not close these
-gaps or establish operational readiness.
-
+The active engine gate expects 720 collected cases, with 716 passing and
+four strict expected failures. Removing 1, 2 or 4 trailing records and
+rewriting the entire local history remain open. Inspect the test identities
+with `python -m pytest -q -rx tests`. Count agreement alone cannot establish
+evidence completeness. The historical reports retain their original results.
 
 ```
 cd CAI-Engine/implementation
@@ -193,7 +192,7 @@ the regulatory layer is selected accordingly:
   and the **NSM-22** critical-infrastructure sectors — treated **per sector**.
 
 The USA profile treats each of the 16 NSM-22 sectors on its own terms. The
-sector's **SRMA** (Sector Risk Management Agency) owns human oversight, the
+**SRMA** label records sector coordination metadata. Human escalation is a local policy rule. The
 **consequence** level sets the accuracy/assurance floor, and **OT-intensive**
 sectors add cyber-physical safety gating:
 
@@ -276,6 +275,6 @@ thresholds in `gates.py` (blast radius, AI confidence, OT levels) are
 deliberately conservative and meant to be made configurable per deployment.
 
 Known limitation: the evidence log is hash-chained but not yet signed or
-externally anchored. It detects editing or deleting individual records, but
+externally anchored. It detects many edits and non-final deletions, but
 someone with write access to the log file could rebuild the whole chain.
 Signing and external anchoring are planned.

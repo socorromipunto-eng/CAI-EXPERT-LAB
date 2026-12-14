@@ -16,7 +16,7 @@ A simulated communications center must account for each incident across call int
 
 ### ES-R01 · Call intake → dispatch case correlation
 
-**Operation.** `usa.es.incident_link` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.es.incident_link` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `agency_id`, `case_token`, `revision`, `relation`, `owner_token`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A simulated communications center must account for each incident across call int
 
 ### ES-R02 · Mutual-aid queue → responsibility board
 
-**Operation.** `usa.es.handover_owner` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.es.handover_owner` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `handover_id`, `sender_role`, `receiver_role`, `receipt_type`, `revision`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A simulated communications center must account for each incident across call int
 
 ### ES-R03 · Offline log → restored case view
 
-**Operation.** `usa.es.case_replay` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.es.case_replay` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `agency_id`, `case_token`, `revision`, `previous_rev`, `case_state`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Simulate two simultaneous incidents in the same fictional block, one reopened ca
 
 Replay the same approval against `lab-us-en-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Emergency-Services-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| ES-R01 | `usa.es.incident_link` | `MERGE_UNSUPPORTED` | Two synthetic IDs, relation type and owner history |
+| ES-R02 | `usa.es.handover_owner` | `ACCEPTANCE_PENDING` | Offer ledger, receipt type, acceptance and ownership deltas |
+| ES-R03 | `usa.es.case_replay` | `STALE_CLOSURE` | Revision chain and pre/post incident totals |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-es-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Shift supervisor + receiving agency must independently reconcile the evidence before closing an exception.

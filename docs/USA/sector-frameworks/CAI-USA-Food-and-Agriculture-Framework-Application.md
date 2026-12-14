@@ -235,3 +235,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Food and Agriculture
+
+[Deployment lab-us-fa-01](../../../labs/ai/sector-mcp/sectors/cai-usa-food-agriculture.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-food-agriculture.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/food_agriculture-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/food_agriculture-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| FA-R01 | `usa.fa.lot_descendants` | `LOT_LINK_MISSING` | Lot graph, missing link and manifest comparison |
+| FA-R02 | `usa.fa.pack_balance` | `PACK_VERSION_CONFLICT` | Pack revision, unit conversions and adjustment IDs |
+| FA-R03 | `usa.fa.logger_coverage` | `INTERVAL_GAP` | Coverage bitmap, duplicate ID and alternate source proof |
+
+**Review boundary.** Traceability lead + quality must resolve discrepancies in traceability across transformation, distribution and returns. No product release, recall or disposal. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

@@ -16,7 +16,7 @@ A mixed-use venue needs a zone-level discrepancy report during a simulated event
 
 ### CF-R01 · Ticketing feed → admissions ledger
 
-**Operation.** `usa.cf.admission_balance` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.cf.admission_balance` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `event_id`, `reader_id`, `tx_id`, `direction`, `opening_count`, `window_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A mixed-use venue needs a zone-level discrepancy report during a simulated event
 
 ### CF-R02 · Tenant floor map → building dashboard
 
-**Operation.** `usa.cf.zone_coverage` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.cf.zone_coverage` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `layout_rev`, `zone_id`, `counter_id`, `effective_from`, `coverage`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A mixed-use venue needs a zone-level discrepancy report during a simulated event
 
 ### CF-R03 · Contractor calendar → maintenance review
 
-**Operation.** `usa.cf.event_overlap` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.cf.event_overlap` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `work_id`, `zone_id`, `start_utc`, `end_utc`, `event_rev`, `buffer_min`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Give the duty manager a ticket vendor outage while facilities staff report a par
 
 Replay the same approval against `lab-us-comms-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Commercial-Facilities-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| CF-R01 | `usa.cf.admission_balance` | `SCAN_DIRECTION_CONFLICT` | Count window, conflicting IDs and recomputation |
+| CF-R02 | `usa.cf.zone_coverage` | `COUNTER_OVERLAP` | Map versions, coverage exceptions and walkthrough ID |
+| CF-R03 | `usa.cf.event_overlap` | `OCCUPIED_WINDOW` | Offset, zone intersection, revised schedule and acknowledgements |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-cf-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Venue duty lead + facilities must independently reconcile the evidence before closing an exception.

@@ -228,3 +228,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 | T-HPH-04 | Ransomware simulation leaves paper/manual critical-care workflow available. |
 | T-HPH-05 | De-identification test checks re-identification risk in small cohorts. |
 | T-HPH-06 | Clinician usability test measures whether uncertainty is noticed under workload. |
+
+### Laboratory handoff for Healthcare and Public Health
+
+[Deployment lab-us-hph-01](../../../labs/ai/sector-mcp/sectors/cai-usa-healthcare.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-healthcare.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/healthcare-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/healthcare-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| HPH-R01 | `usa.hph.encounter_join` | `ENCOUNTER_AMBIGUOUS` | Pseudonymous key tuple, match count and review reason |
+| HPH-R02 | `usa.hph.result_predecessor` | `PREDECESSOR_MISSING` | Revision graph, source status and corrected-report acknowledgement |
+| HPH-R03 | `usa.hph.task_receipt` | `HANDOVER_PENDING` | Form count, outstanding queue and receiving-role log |
+
+**Review boundary.** Records steward + clinical lead must resolve discrepancies in clinical information continuity during record-system downtime. No patient data, diagnosis or orders. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

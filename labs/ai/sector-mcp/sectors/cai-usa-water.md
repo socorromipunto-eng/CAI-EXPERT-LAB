@@ -16,7 +16,7 @@ A utility needs to decide which records belong in a drinking-water review and wh
 
 ### WATER-R01 · Sampling calendar → chain of custody
 
-**Operation.** `usa.water.service_accession` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.water.service_accession` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `utility_id`, `service`, `station_id`, `window_id`, `accession_token`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A utility needs to decide which records belong in a drinking-water review and wh
 
 ### WATER-R02 · Laboratory export → amended observation view
 
-**Operation.** `usa.water.qualifier_match` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.water.qualifier_match` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `sample_id`, `analyte`, `basis`, `units`, `qualifier`, `revision`, `magnitude`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A utility needs to decide which records belong in a drinking-water review and wh
 
 ### WATER-R03 · Maintenance closure → service continuity report
 
-**Operation.** `usa.water.field_confirmation` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.water.field_confirmation` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `area_id`, `order_id`, `completion_time`, `observation_time`, `observer`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Simulate a network outage that delays uploads from two teams using the same loca
 
 Replay the same approval against `lab-us-chem-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Water-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| WATER-R01 | `usa.water.service_accession` | `SERVICE_MISMATCH` | Plan version, service-qualified IDs and custody exception |
+| WATER-R02 | `usa.water.qualifier_match` | `QUALIFIER_CONFLICT` | Original units, conversion factor, qualifier and amendment ID |
+| WATER-R03 | `usa.water.field_confirmation` | `PREMATURE_CONFIRMATION` | Completion timeline, field attestation IDs and area coverage |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-water-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Sampling lead + field supervisor must independently reconcile the evidence before closing an exception.

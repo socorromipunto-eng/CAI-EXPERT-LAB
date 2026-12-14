@@ -228,3 +228,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 | T-WATER-04 | Ransomware/communications loss → tabletop verifies manual operation, notification, and recovery. |
 | T-WATER-05 | Incorrectly classified small system or wastewater entity → AWIA obligation not asserted without legal/asset facts. |
 | T-WATER-06 | Restore historian backup and verify timestamps/sequence before using data for decisions. |
+
+### Laboratory handoff for Water and Wastewater Systems
+
+[Deployment lab-us-water-01](../../../labs/ai/sector-mcp/sectors/cai-usa-water.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-water.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/water-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/water-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| WATER-R01 | `usa.water.service_accession` | `SERVICE_MISMATCH` | Plan version, service-qualified IDs and custody exception |
+| WATER-R02 | `usa.water.qualifier_match` | `QUALIFIER_CONFLICT` | Original units, conversion factor, qualifier and amendment ID |
+| WATER-R03 | `usa.water.field_confirmation` | `PREMATURE_CONFIRMATION` | Completion timeline, field attestation IDs and area coverage |
+
+**Review boundary.** Sampling lead + field supervisor must resolve discrepancies in traceable sampling and continuity across two utility services. No dosing or water-quality clearance. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

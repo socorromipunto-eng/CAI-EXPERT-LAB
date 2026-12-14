@@ -16,7 +16,7 @@ A contractor must decide whether a synthetic supplier evidence packet can enter 
 
 ### DIB-R01 · Contract schedule → scope register
 
-**Operation.** `usa.dib.order_scope` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.dib.order_scope` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `order_token`, `mod_id`, `category`, `workspace_token`, `valid_from`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A contractor must decide whether a synthetic supplier evidence packet can enter 
 
 ### DIB-R02 · Supplier register → evidence intake
 
-**Operation.** `usa.dib.supplier_scope` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.dib.supplier_scope` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `role_id`, `package_id`, `category`, `valid_until`, `issuer_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A contractor must decide whether a synthetic supplier evidence packet can enter 
 
 ### DIB-R03 · Internal assessment → public summary
 
-**Operation.** `usa.dib.summary_fields` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.dib.summary_fields` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `schema_rev`, `field_ids`, `synthetic_canary`, `output_hash`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Present an approved supplier with two work packages and inconsistent handling la
 
 Replay the same approval against `lab-us-es-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Defense-Industrial-Base-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| DIB-R01 | `usa.dib.order_scope` | `SCOPE_UNRESOLVED` | Clause version, modification identifier and boundary decision |
+| DIB-R02 | `usa.dib.supplier_scope` | `PACKAGE_NOT_AUTHORIZED` | Role-scope tuple, issuer, validity and decision ID |
+| DIB-R03 | `usa.dib.summary_fields` | `REDACTION_FAILED` | Allowed schema, redaction test result and independent sign-off |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-dib-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Contract lead + information owner must independently reconcile the evidence before closing an exception.

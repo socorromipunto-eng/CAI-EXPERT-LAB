@@ -236,3 +236,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 1
 End of Document
+
+### Laboratory handoff for Dams
+
+[Deployment lab-us-dam-01](../../../labs/ai/sector-mcp/sectors/cai-usa-dams.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-dams.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/dams-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/dams-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| DAM-R01 | `usa.dam.datum_comparison` | `DATUM_UNKNOWN` | Survey reference ID, raw pair and transformation history |
+| DAM-R02 | `usa.dam.source_independence` | `ORIGINS_DEPENDENT` | Source lineage, field note hash and conflict disposition |
+| DAM-R03 | `usa.dam.roster_coverage` | `PLAN_ACK_STALE` | Redacted distribution ledger, role counts and revision IDs |
+
+**Review boundary.** Dam safety engineer + coordinator must resolve discrepancies in observation continuity and emergency-plan readiness. No plant commands or public alerts. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

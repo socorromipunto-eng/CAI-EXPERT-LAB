@@ -232,3 +232,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 1
 End of Document
+
+### Laboratory handoff for Commercial Facilities
+
+[Deployment lab-us-cf-01](../../../labs/ai/sector-mcp/sectors/cai-usa-commercial-facilities.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-commercial-facilities.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/commercial_facilities-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/commercial_facilities-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| CF-R01 | `usa.cf.admission_balance` | `SCAN_DIRECTION_CONFLICT` | Count window, conflicting IDs and recomputation |
+| CF-R02 | `usa.cf.zone_coverage` | `COUNTER_OVERLAP` | Map versions, coverage exceptions and walkthrough ID |
+| CF-R03 | `usa.cf.event_overlap` | `OCCUPIED_WINDOW` | Offset, zone intersection, revised schedule and acknowledgements |
+
+**Review boundary.** Venue duty lead + facilities must resolve discrepancies in venue occupancy reconciliation during a tenant event. No locks, egress or HVAC commands. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

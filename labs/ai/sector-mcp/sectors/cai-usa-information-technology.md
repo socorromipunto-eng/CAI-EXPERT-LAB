@@ -16,7 +16,7 @@ A platform team must assess a candidate build and the scope of an associated sup
 
 ### IT-R01 · Source revision → build attestation
 
-**Operation.** `usa.it.build_tuple` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.it.build_tuple` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `source_rev`, `builder_id`, `manifest_hash`, `artifact_hash`, `issuer_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A platform team must assess a candidate build and the scope of an associated sup
 
 ### IT-R02 · Tenant help desk → support summary
 
-**Operation.** `usa.it.citation_scope` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.it.citation_scope` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `tenant_token`, `scope_rev`, `record_tokens`, `citation_tokens`, `canary`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A platform team must assess a candidate build and the scope of an associated sup
 
 ### IT-R03 · Archive inventory → recovery review
 
-**Operation.** `usa.it.archive_match` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.it.archive_match` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `release_id`, `schema_rev`, `expected_hash`, `observed_hash`, `fixture_count`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Present a signed build whose dependency manifest belongs to another commit, then
 
 Replay the same approval against `lab-us-nuc-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Information-Technology-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| IT-R01 | `usa.it.build_tuple` | `BUILD_INPUT_CONFLICT` | Source reference, issuer, manifest and artifact digests |
+| IT-R02 | `usa.it.citation_scope` | `TENANT_LEAK_RISK` | Scope snapshot, reference list and isolation result |
+| IT-R03 | `usa.it.archive_match` | `RECOVERY_HASH_MISMATCH` | Archive ID, digest comparison and restore transcript |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-it-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Release engineering + tenant owner must independently reconcile the evidence before closing an exception.

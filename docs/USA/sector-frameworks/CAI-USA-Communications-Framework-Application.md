@@ -236,3 +236,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 1
 End of Document
+
+### Laboratory handoff for Communications
+
+[Deployment lab-us-comms-01](../../../labs/ai/sector-mcp/sectors/cai-usa-communications.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-communications.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/communications-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/communications-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| COMMS-R01 | `usa.comms.alias_union` | `ALIAS_UNRESOLVED` | Alias versions, intersection and unresolved list |
+| COMMS-R02 | `usa.comms.outage_bounds` | `RESTORATION_UNBOUNDED` | Ordered observations, clock basis and interval bounds |
+| COMMS-R03 | `usa.comms.endpoint_restore` | `ENDPOINT_UNCONFIRMED` | Partner closure, service class and probe attestations |
+
+**Review boundary.** Network lead + reporting officer must resolve discrepancies in service-impact attribution across carrier boundaries. No rerouting or public reporting. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

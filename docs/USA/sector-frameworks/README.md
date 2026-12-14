@@ -15,9 +15,32 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This directory maps, sector by sector, the cybersecurity frameworks that apply in the United States and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## Review paths for all 16 sectors
+
+Each row links one application to its proposed deployment. The three requirements per sector have nominal, exception and recovery calculations. Domain execution still requires the named reviewers.
+
+| Application | Design and diagram | Mission | Responsible reviewers |
+|---|---|---|---|
+| [Chemical](CAI-USA-Chemical-Framework-Application.md) | [lab-us-chem-01](../../../labs/ai/sector-mcp/sectors/cai-usa-chemical.md) | Batch genealogy and disposition | Quality lead + process safety |
+| [Commercial Facilities](CAI-USA-Commercial-Facilities-Framework-Application.md) | [lab-us-cf-01](../../../labs/ai/sector-mcp/sectors/cai-usa-commercial-facilities.md) | Venue occupancy reconciliation during a tenant event | Venue duty lead + facilities |
+| [Communications](CAI-USA-Communications-Framework-Application.md) | [lab-us-comms-01](../../../labs/ai/sector-mcp/sectors/cai-usa-communications.md) | Service-impact attribution across carrier boundaries | Network lead + reporting officer |
+| [Critical Manufacturing](CAI-USA-Critical-Manufacturing-Framework-Application.md) | [lab-us-mfg-01](../../../labs/ai/sector-mcp/sectors/cai-usa-critical-manufacturing.md) | Traceable production after a configuration change | Manufacturing quality + engineering |
+| [Dams](CAI-USA-Dams-Framework-Application.md) | [lab-us-dam-01](../../../labs/ai/sector-mcp/sectors/cai-usa-dams.md) | Observation continuity and emergency-plan readiness | Dam safety engineer + coordinator |
+| [Defense Industrial Base](CAI-USA-Defense-Industrial-Base-Framework-Application.md) | [lab-us-dib-01](../../../labs/ai/sector-mcp/sectors/cai-usa-defense-industrial-base.md) | Contract-bound information handling and supplier evidence | Contract lead + information owner |
+| [Emergency Services](CAI-USA-Emergency-Services-Framework-Application.md) | [lab-us-es-01](../../../labs/ai/sector-mcp/sectors/cai-usa-emergency-services.md) | Emergency incident handover without loss of ownership | Shift supervisor + receiving agency |
+| [Energy](CAI-USA-Energy-Framework-Application.md) | [lab-us-en-01](../../../labs/ai/sector-mcp/sectors/cai-usa-energy.md) | Service restoration accounting across operator handoffs | Duty operator + continuity lead |
+| [Financial Services](CAI-USA-Financial-Services-Framework-Application.md) | [lab-us-fin-01](../../../labs/ai/sector-mcp/sectors/cai-usa-financial-services.md) | Reconciliation of a payment batch after delayed acknowledgements | Independent reconciler + treasury |
+| [Food and Agriculture](CAI-USA-Food-and-Agriculture-Framework-Application.md) | [lab-us-fa-01](../../../labs/ai/sector-mcp/sectors/cai-usa-food-agriculture.md) | Traceability across transformation, distribution and returns | Traceability lead + quality |
+| [Government Services and Facilities](CAI-USA-Government-Facilities-Framework-Application.md) | [lab-us-govf-01](../../../labs/ai/sector-mcp/sectors/cai-usa-government-facilities.md) | Continuity of a public service across a building outage | Tenant service owner + facilities |
+| [Healthcare and Public Health](CAI-USA-Healthcare-Framework-Application.md) | [lab-us-hph-01](../../../labs/ai/sector-mcp/sectors/cai-usa-healthcare.md) | Clinical information continuity during record-system downtime | Records steward + clinical lead |
+| [Information Technology](CAI-USA-Information-Technology-Framework-Application.md) | [lab-us-it-01](../../../labs/ai/sector-mcp/sectors/cai-usa-information-technology.md) | Release provenance and tenant isolation in a shared platform | Release engineering + tenant owner |
+| [Nuclear Reactors, Materials, and Waste](CAI-USA-Nuclear-Framework-Application.md) | [lab-us-nuc-01](../../../labs/ai/sector-mcp/sectors/cai-usa-nuclear.md) | Independent records review for a simulated assurance package | Records custodian + independent QA |
+| [Transportation Systems](CAI-USA-Transportation-Framework-Application.md) | [lab-us-trans-01](../../../labs/ai/sector-mcp/sectors/cai-usa-transportation.md) | Passenger continuity across an intermodal transfer | Passenger services + modal reviewer |
+| [Water and Wastewater Systems](CAI-USA-Water-Framework-Application.md) | [lab-us-water-01](../../../labs/ai/sector-mcp/sectors/cai-usa-water.md) | Traceable sampling and continuity across two utility services | Sampling lead + field supervisor |
+
 ## 1. Purpose
 
-The frozen profiles under docs/USA/sectors remain unchanged. This directory now has a draft application profile for each of the 16 NSM-22 sectors and a separate aviation reference profile (aviation is part of Transportation Systems, not a seventeenth NSM-22 sector). These documents are engineering review aids, not determinations of which laws, regulations, or contracts apply to a particular entity. Each profile:
+The frozen profiles under docs/USA/sectors remain unchanged. This directory now has a draft application profile for each of the 16 NSM-22 sectors and an [aviation lab](../../../labs/usa/aviation/README.md) under Transportation Systems. These documents are engineering review aids, not determinations of which laws, regulations, or contracts apply to a particular entity. Each profile:
 
 1. states the sector's regulator, Sector Risk Management Agency and the engine parameters CAI applies to it;
 2. lists the frameworks that apply, with their type (binding, contractual, incentive, voluntary), scope, status on the date of verification and official source;
@@ -127,7 +150,7 @@ The [reviewed repository revision](https://github.com/socorromipunto-eng/CAI-EXP
 
 The [US decision logic](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa.py) considers the directory OT flag and characteristics of a proposed action. A building, hospital or emergency center can depend on physical systems even when its sector flag is false. Review actual assets individually. Preserve the separate aviation reference under transportation and leave the frozen profile collection unchanged.
 
-The historical [30 April 2024 memorandum](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm), section *Designated Critical Infrastructure Sectors and SRMAs*, lists DHS with GSA and DHS with DOT for the respective government and transportation sectors. The directory and the equality tests contain only GSA and DOT. This review distinguishes the two representations. Reconcile the data model and downstream tests in a separate reviewed change after checking the applicable edition. A coordinating agency does not automatically regulate an individual asset.
+The historical [30 April 2024 memorandum](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm), section *Designated Critical Infrastructure Sectors and SRMAs*, lists DHS with GSA and DHS with DOT for the respective government and transportation sectors. The pinned directory included only GSA and DOT. CHG-CAI-PR5-002 records the two co-designations in the working directory and checks them against the sector catalogue. The historical 2024 snapshot does not determine current applicability. A coordinating agency does not automatically regulate an individual asset.
 
 ### Method and source register
 

@@ -16,7 +16,7 @@ A utility needs a customer-impact worksheet during an exercise. The asset regist
 
 ### EN-R01 · Topology snapshot → customer impact set
 
-**Operation.** `usa.en.service_union` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.en.service_union` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `snapshot_id`, `effective_utc`, `group_id`, `point_token`, `affected`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A utility needs a customer-impact worksheet during an exercise. The asset regist
 
 ### EN-R02 · Interruption ledger → duration report
 
-**Operation.** `usa.en.interruption_union` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.en.interruption_union` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `point_token`, `event_id`, `start_min`, `end_min`, `time_origin`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A utility needs a customer-impact worksheet during an exercise. The asset regist
 
 ### EN-R03 · Priority service register → recovery board
 
-**Operation.** `usa.en.supply_confirmation` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.en.supply_confirmation` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `endpoint_token`, `supply_class`, `verification_time`, `observer_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Include a hospital on alternate supply and an unavailable telecom partner. Ask t
 
 Replay the same approval against `lab-us-fin-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Energy-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| EN-R01 | `usa.en.service_union` | `TOPOLOGY_MISMATCH` | Snapshot IDs, overlap list and distinct total |
+| EN-R02 | `usa.en.interruption_union` | `INTERVAL_OPEN` | Per-point merged intervals, units and unresolved count |
+| EN-R03 | `usa.en.supply_confirmation` | `SOURCE_UNCONFIRMED` | Source classification, endpoint attestations and change log |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-en-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Duty operator + continuity lead must independently reconcile the evidence before closing an exception.

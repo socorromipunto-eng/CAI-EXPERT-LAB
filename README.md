@@ -40,6 +40,17 @@ The proposed security architecture must be reconciled and approved before
 implementation. Neither local test results nor this clarification promotes a
 new release or establishes certification or legal compliance.
 
+## Sector engineering and laboratory checks
+
+The badge above tracks main. Check the current PR head for review results.
+The [sector index](docs/USA/sector-frameworks/README.md) connects each of
+16 applications to its two engine examples and proposed MCP deployment.
+The [Rust design lab](labs/ai/sector-mcp/README.md) contains diagrams,
+a routing model and an in-memory cryptography exercise. The [verification
+plan](labs/ai/sector-mcp/review/VERIFICATION.md) separates 144 synthetic
+calculations from domain validation. No new service is activated.
+See the [PR #5 assessment](audits/CHG-CAI-PR5-002.md) for remaining gaps.
+
 ## Where to find what
 
 | What | Where |

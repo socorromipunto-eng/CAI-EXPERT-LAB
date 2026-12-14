@@ -2,7 +2,7 @@
 
 **Status:** Draft, research and simulation profile; not an implementation or compliance claim.
 **Sector key:** `transportation`
-**Engine directory value only (see the co-SRMA distinction below)** Department of Transportation
+**Co-SRMAs in the April 2024 snapshot** DHS and DOT
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
 ## 1. Scope and decision boundary
@@ -77,7 +77,7 @@ The following uploaded sources support the **assessment method and evidence ques
 | ICS Monitoring Technology Considerations, pp. 2–3 | Asset/traffic baselines, unauthorized-link detection, safe response, and monitoring-tool isolation. | Guidance only; no live process change is authorized by this document. |
 | NCCIC ICS-CERT Defense in Depth, pp. 15, 27, 39 | Zones/conduits, remote access, logging, layered controls, and detection limitations. | Guidance; site architecture and current source status must be verified. |
 | ICS Application Whitelisting Guide, pp. 3–5 | Vendor compatibility, emergency/degraded modes, administrator bypass, and lifecycle/safety review. | Does not authorize deployment or configuration change. |
-| NSM-22 (sector directory in repository) | Identifies the taxonomy. The single engine label omits a co-SRMA listed in the 2024 text. | Verify the controlling primary text and current agency assignment before publication; a project mapping is not legal authority. |
+| NSM-22 (sector directory in repository) | Identifies the taxonomy. The corrected directory includes both agencies in the 2024 designation. | Verify the controlling primary text and current agency assignment before publication; a project mapping is not legal authority. |
 
 Sector-specific statutes, regulations, directives, contracts, and agency guidance are **not asserted here**. Add them only after verifying the current primary text, effective date, scope, covered entity/asset, and competent reviewer disposition.
 
@@ -123,7 +123,7 @@ Cross-mode aggregation hides a mode-specific alarm or uses stale location/track/
 
 ### Authority and implementation evidence
 
-[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Transportation Systems** under **DHS and DOT** in its 30 April 2024 text. The pinned software uses `transportation` with display name Transportation Systems, agency string **Department of Transportation**, consequence **CATASTROPHIC** and `ot_intensive=True`. **Traceability discrepancy.** The engine stores one agency. The 30 April 2024 memorandum names two. Retain the software identifier for reproducibility. The agency label and its equality test cannot establish a complete designation. Review any change to code, downstream consumers and tests separately.
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Transportation Systems** under **DHS and DOT** in its 30 April 2024 text. The pinned software uses `transportation` with display name Transportation Systems, agency string **Department of Transportation**, consequence **CATASTROPHIC** and `ot_intensive=True`. **Historical reconciliation.** CHG-CAI-PR5-002 now displays **DHS and DOT**. The old label above describes the pinned baseline. The sector key, gate thresholds and OT flag are unchanged. Consumers comparing the old label must migrate to the stable key.
 
 [Sector source](https://www.tsa.gov/sites/default/files/tsa-security-directive-1580_82-2022-01d-and-memo-508c.pdf) — TSA rail directive 1580/82-2022-01D, historical scope example only. Determine current operator-specific directives and modal authority separately.
 
@@ -228,3 +228,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 | T-TRANS-04 | Loss of dispatch communications → tabletop tests mode-specific radio/manual authority. |
 | T-TRANS-05 | Pipeline pressure or valve proposal remains non-actuating and follows applicable TSA/operator plan. |
 | T-TRANS-06 | Prove aviation is classified as Transportation mode, not an extra NSM-22 sector. |
+
+### Laboratory handoff for Transportation Systems
+
+[Deployment lab-us-trans-01](../../../labs/ai/sector-mcp/sectors/cai-usa-transportation.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-transportation.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/transportation-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/transportation-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| TRANS-R01 | `usa.trans.journey_interval` | `OFFSET_UNRESOLVED` | Journey keys, time offsets and interval calculation |
+| TRANS-R02 | `usa.trans.transfer_margin` | `MARGIN_INSUFFICIENT` | Plan version, component minutes, resource confirmation and margin |
+| TRANS-R03 | `usa.trans.notice_alignment` | `STALE_CHANNEL` | Channel receipts, revision digests and manual comparison |
+
+**Review boundary.** Passenger services + modal reviewer must resolve discrepancies in passenger continuity across an intermodal transfer. No movement commands or public notices. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

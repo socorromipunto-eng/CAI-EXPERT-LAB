@@ -16,7 +16,7 @@ A dam safety engineer needs to know whether a daily condition summary can be com
 
 ### DAM-R01 · Survey control register → trend worksheet
 
-**Operation.** `usa.dam.datum_comparison` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.dam.datum_comparison` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `station_id`, `datum`, `unit`, `observation_time`, `level_mm`, `transform_rev`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A dam safety engineer needs to know whether a daily condition summary can be com
 
 ### DAM-R02 · Instrument summary → inspection register
 
-**Operation.** `usa.dam.source_independence` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.dam.source_independence` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `station_id`, `source_root`, `chain_id`, `inspection_id`, `observed_utc`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A dam safety engineer needs to know whether a daily condition summary can be com
 
 ### DAM-R03 · Emergency plan registry → exercise roster
 
-**Operation.** `usa.dam.roster_coverage` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.dam.roster_coverage` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `plan_rev`, `exercise_id`, `required_role`, `ack_rev`, `ack_time`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Provide two consistent-looking readings that share an unverified datum, then rem
 
 Replay the same approval against `lab-us-dib-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Dams-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| DAM-R01 | `usa.dam.datum_comparison` | `DATUM_UNKNOWN` | Survey reference ID, raw pair and transformation history |
+| DAM-R02 | `usa.dam.source_independence` | `ORIGINS_DEPENDENT` | Source lineage, field note hash and conflict disposition |
+| DAM-R03 | `usa.dam.roster_coverage` | `PLAN_ACK_STALE` | Redacted distribution ledger, role counts and revision IDs |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-dam-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Dam safety engineer + coordinator must independently reconcile the evidence before closing an exception.

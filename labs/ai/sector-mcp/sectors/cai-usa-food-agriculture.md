@@ -16,7 +16,7 @@ A distributor needs a lot-specific review list when an upstream record is amende
 
 ### FA-R01 · Receiving log → transformation record
 
-**Operation.** `usa.fa.lot_descendants` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.fa.lot_descendants` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `site_id`, `source_lot`, `transform_id`, `output_lot`, `manifest_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A distributor needs a lot-specific review list when an upstream record is amende
 
 ### FA-R02 · Packing ledger → distribution balance
 
-**Operation.** `usa.fa.pack_balance` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.fa.pack_balance` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `pack_rev`, `cases`, `units_per_case`, `shipped`, `retained`, `adjustment`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A distributor needs a lot-specific review list when an upstream record is amende
 
 ### FA-R03 · Carrier record → custody review
 
-**Operation.** `usa.fa.logger_coverage` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.fa.logger_coverage` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `shipment_id`, `expected_intervals`, `interval_id`, `logger_token`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Give a reviewer a split shipment and a return booked under a distributor alias. 
 
 Replay the same approval against `lab-us-govf-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Food-and-Agriculture-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| FA-R01 | `usa.fa.lot_descendants` | `LOT_LINK_MISSING` | Lot graph, missing link and manifest comparison |
+| FA-R02 | `usa.fa.pack_balance` | `PACK_VERSION_CONFLICT` | Pack revision, unit conversions and adjustment IDs |
+| FA-R03 | `usa.fa.logger_coverage` | `INTERVAL_GAP` | Coverage bitmap, duplicate ID and alternate source proof |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-fa-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Traceability lead + quality must independently reconcile the evidence before closing an exception.

@@ -243,3 +243,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Defense Industrial Base
+
+[Deployment lab-us-dib-01](../../../labs/ai/sector-mcp/sectors/cai-usa-defense-industrial-base.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-defense-industrial-base.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/defense_industrial_base-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/defense_industrial_base-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| DIB-R01 | `usa.dib.order_scope` | `SCOPE_UNRESOLVED` | Clause version, modification identifier and boundary decision |
+| DIB-R02 | `usa.dib.supplier_scope` | `PACKAGE_NOT_AUTHORIZED` | Role-scope tuple, issuer, validity and decision ID |
+| DIB-R03 | `usa.dib.summary_fields` | `REDACTION_FAILED` | Allowed schema, redaction test result and independent sign-off |
+
+**Review boundary.** Contract lead + information owner must resolve discrepancies in contract-bound information handling and supplier evidence. Synthetic tokens only, no data transfer. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

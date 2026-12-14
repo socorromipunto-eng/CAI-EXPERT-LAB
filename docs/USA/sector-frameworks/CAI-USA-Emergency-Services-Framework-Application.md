@@ -238,3 +238,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Emergency Services
+
+[Deployment lab-us-es-01](../../../labs/ai/sector-mcp/sectors/cai-usa-emergency-services.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-emergency-services.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/emergency_services-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/emergency_services-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| ES-R01 | `usa.es.incident_link` | `MERGE_UNSUPPORTED` | Two synthetic IDs, relation type and owner history |
+| ES-R02 | `usa.es.handover_owner` | `ACCEPTANCE_PENDING` | Offer ledger, receipt type, acceptance and ownership deltas |
+| ES-R03 | `usa.es.case_replay` | `STALE_CLOSURE` | Revision chain and pre/post incident totals |
+
+**Review boundary.** Shift supervisor + receiving agency must resolve discrepancies in emergency incident handover without loss of ownership. No dispatch, emergency calls or locations. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

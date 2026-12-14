@@ -227,3 +227,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 | T-NUC-03 | Unauthorized user cannot retrieve facility/security-sensitive details. |
 | T-NUC-04 | Configuration mismatch between simulator and approved baseline blocks test result promotion. |
 | T-NUC-05 | Tabletop emergency scenario verifies operators disregard stale AI output and follow approved procedure. |
+
+### Laboratory handoff for Nuclear Reactors, Materials, and Waste
+
+[Deployment lab-us-nuc-01](../../../labs/ai/sector-mcp/sectors/cai-usa-nuclear.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-nuclear.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/nuclear-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/nuclear-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| NUC-R01 | `usa.nuc.edition_history` | `EDITION_NOT_EFFECTIVE` | Edition history, effective interval and amendment record |
+| NUC-R02 | `usa.nuc.reviewer_distinct` | `SELF_REVIEW_CONFLICT` | Pseudonymous role bindings and valid-time evidence |
+| NUC-R03 | `usa.nuc.manifest_coverage` | `RECORD_WITHDRAWN` | Manifest version, set difference, withdrawal and succession links |
+
+**Review boundary.** Records custodian + independent QA must resolve discrepancies in independent records review for a simulated assurance package. Fictional records only, no facility data. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

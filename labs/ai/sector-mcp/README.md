@@ -6,6 +6,16 @@ Owner and approval authority — Antonio José Socorro Marín. English design ca
 
 **Repository integration note.** The following text records the original design snapshot. See the [separate Rust primitive exercise](crypto/README.md) and [scope record](../../../audits/CHG-CAI-CRYPTO-LAB-001.md) for subsequent synthetic checks. Neither servers nor a CMS archive provider have been deployed.
 
+## Current laboratory checks
+
+[Verification procedure](review/VERIFICATION.md) · [Reference observations](review/observations.csv) · [Application profiles](../../../docs/USA/sector-frameworks/README.md)
+
+The catalogue has no independent deployment signature. Each operation is a proposal.
+The historical agency gap below refers to the original base. The working registry
+uses the NSM-22 April 2024 co-designations for government and transport.
+Component labels in the proposed USA specification are retained there as context.
+The Git signature covers source history only.
+
 ## 1. Baseline and engineering decision
 
 Baseline [socorromipunto-eng/CAI-EXPERT-LAB at 9428e9e44b74d1f91f18adf413b857462b957917](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917). Findings refer to that snapshot. The separate sector dossier and its 144 synthetic cases are design inputs. They are not assumed merged.

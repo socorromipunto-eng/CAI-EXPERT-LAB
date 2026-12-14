@@ -16,7 +16,7 @@ A communications provider needs a defensible estimate of service impact when two
 
 ### COMMS-R01 · Wholesale ticket → retail inventory
 
-**Operation.** `usa.comms.alias_union` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.comms.alias_union` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `provider_id`, `alias`, `service_id`, `valid_time`, `incident_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A communications provider needs a defensible estimate of service impact when two
 
 ### COMMS-R02 · Availability probes → duration worksheet
 
-**Operation.** `usa.comms.outage_bounds` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.comms.outage_bounds` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `service_id`, `probe_id`, `time_utc`, `result`, `clock_origin`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A communications provider needs a defensible estimate of service impact when two
 
 ### COMMS-R03 · Service dependency map → incident review
 
-**Operation.** `usa.comms.endpoint_restore` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.comms.endpoint_restore` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `ticket_id`, `endpoint_token`, `service_class`, `probe_proof`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Run an exercise in which a partner declares restoration before independent probe
 
 Replay the same approval against `lab-us-mfg-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Communications-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| COMMS-R01 | `usa.comms.alias_union` | `ALIAS_UNRESOLVED` | Alias versions, intersection and unresolved list |
+| COMMS-R02 | `usa.comms.outage_bounds` | `RESTORATION_UNBOUNDED` | Ordered observations, clock basis and interval bounds |
+| COMMS-R03 | `usa.comms.endpoint_restore` | `ENDPOINT_UNCONFIRMED` | Partner closure, service class and probe attestations |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-comms-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Network lead + reporting officer must independently reconcile the evidence before closing an exception.

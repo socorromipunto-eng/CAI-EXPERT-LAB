@@ -970,7 +970,7 @@
       "forbidden": "No credentials, access changes or relocation",
       "consequence": "HIGH",
       "ot": "no",
-      "agency": "CISA (DHS) and GSA",
+      "agency": "DHS and GSA",
       "floor": "0.90",
       "ops": [
         {
@@ -1348,7 +1348,7 @@
       "forbidden": "No movement commands or public notices",
       "consequence": "CATASTROPHIC",
       "ot": "yes",
-      "agency": "DHS (TSA, U.S. Coast Guard) and Department of Transportation",
+      "agency": "DHS and DOT",
       "floor": "0.95",
       "ops": [
         {

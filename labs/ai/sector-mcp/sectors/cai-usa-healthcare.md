@@ -16,7 +16,7 @@ A hospital needs to reconcile synthetic lab results, encounter identifiers and d
 
 ### HPH-R01 · Encounter directory → laboratory inbox
 
-**Operation.** `usa.hph.encounter_join` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.hph.encounter_join` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `issuer_id`, `patient_token`, `encounter_token`, `accession_token`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A hospital needs to reconcile synthetic lab results, encounter identifiers and d
 
 ### HPH-R02 · Result history → review worksheet
 
-**Operation.** `usa.hph.result_predecessor` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.hph.result_predecessor` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `report_token`, `result_rev`, `previous_rev`, `status`, `lab_id`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A hospital needs to reconcile synthetic lab results, encounter identifiers and d
 
 ### HPH-R03 · Downtime forms → restored work queue
 
-**Operation.** `usa.hph.task_receipt` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.hph.task_receipt` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `form_token`, `task_token`, `encounter_token`, `receiving_role`, `ack_time`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Use two patients with similar pseudonyms, a corrected result arriving before its
 
 Replay the same approval against `lab-us-it-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Healthcare-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| HPH-R01 | `usa.hph.encounter_join` | `ENCOUNTER_AMBIGUOUS` | Pseudonymous key tuple, match count and review reason |
+| HPH-R02 | `usa.hph.result_predecessor` | `PREDECESSOR_MISSING` | Revision graph, source status and corrected-report acknowledgement |
+| HPH-R03 | `usa.hph.task_receipt` | `HANDOVER_PENDING` | Form count, outstanding queue and receiving-role log |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-hph-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Records steward + clinical lead must independently reconcile the evidence before closing an exception.

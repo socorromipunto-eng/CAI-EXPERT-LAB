@@ -16,7 +16,7 @@ A payments team must account for every instruction between an intake ledger, cle
 
 ### FIN-R01 · Payment intake → instruction ledger
 
-**Operation.** `usa.fin.retry_identity` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.fin.retry_identity` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `issuer_id`, `idempotency_id`, `minor_units`, `currency`, `payee_token`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -34,7 +34,7 @@ A payments team must account for every instruction between an intake ledger, cle
 
 ### FIN-R02 · Clearing file → reconciliation worksheet
 
-**Operation.** `usa.fin.currency_balance` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.fin.currency_balance` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `value_date`, `currency`, `input_minor`, `posted_minor`, `rejected_minor`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -52,7 +52,7 @@ A payments team must account for every instruction between an intake ledger, cle
 
 ### FIN-R03 · Settlement status → exception closure
 
-**Operation.** `usa.fin.finality_review` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+**Operation.** `usa.fin.finality_review` under cai_govern. The draft catalogue describes an observation using one registered file_hash. A signed deployment catalogue is still required. No separate MCP tool is added.
 
 **Offline fields.** `instruction_id`, `rail_id`, `ack_kind`, `status`, `preparer`, `checker`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
 
@@ -74,4 +74,14 @@ Present one duplicate, one late rejection and one entry denominated in a differe
 
 Replay the same approval against `lab-us-fa-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
 
-**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.
+### Verification handoff
+
+[Application and worked examples](../../../../docs/USA/sector-frameworks/CAI-USA-Financial-Services-Framework-Application.md) · [Reference checks](../review/observations.csv)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| FIN-R01 | `usa.fin.retry_identity` | `RETRY_CONFLICT` | Payload fingerprints, key, unique count and review ID |
+| FIN-R02 | `usa.fin.currency_balance` | `CURRENCY_BREAK` | Currency partitions, signed amounts and correction links |
+| FIN-R03 | `usa.fin.finality_review` | `FINALITY_UNPROVEN` | State chronology, final code and distinct role tokens |
+
+**Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-fin-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Independent reconciler + treasury must independently reconcile the evidence before closing an exception.

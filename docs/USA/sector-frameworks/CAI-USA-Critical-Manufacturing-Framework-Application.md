@@ -236,3 +236,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 1
 End of Document
+
+### Laboratory handoff for Critical Manufacturing
+
+[Deployment lab-us-mfg-01](../../../labs/ai/sector-mcp/sectors/cai-usa-critical-manufacturing.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-critical-manufacturing.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/critical_manufacturing-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/critical_manufacturing-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| MFG-R01 | `usa.mfg.traveler_binding` | `TRAVELER_MISMATCH` | Serial range, two digests and deviation record |
+| MFG-R02 | `usa.mfg.lot_reachability` | `GENEALOGY_INCOMPLETE` | Lot edges, serial set and exception queue |
+| MFG-R03 | `usa.mfg.measurement_interval` | `INDETERMINATE_MEASURE` | Raw value, interval calculation, calibration and rework ID |
+
+**Review boundary.** Manufacturing quality + engineering must resolve discrepancies in traceable production after a configuration change. No line changes or product disposition. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

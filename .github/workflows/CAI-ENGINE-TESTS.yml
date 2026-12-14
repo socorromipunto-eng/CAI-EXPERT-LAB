@@ -91,3 +91,37 @@ jobs:
           echo "Summary: ${summary}"
           echo "### ${{ matrix.os }} / Python ${{ matrix.python }}: ${summary}" >> "$GITHUB_STEP_SUMMARY"
           echo "${summary}" | grep -Eq '^716 passed, 4 xfailed in ' || { echo "Expected exactly: 716 passed, 4 xfailed"; exit 1; }
+
+  sector-assurance:
+    name: Sector references and Rust laboratory
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Check the catalogue, synthetic observations and package bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B labs/ai/sector-mcp/review/check.py
+          cd labs/ai/governed-llm
+          sed 's/|/  /' SHA256SUMS.txt | sha256sum --check --quiet
+      - name: Run the Rust routing and cryptography exercises
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt
+          cd labs/ai/sector-mcp
+          rustc +1.100.1 --edition=2021 --test contracts/sector_model.rs -o "$RUNNER_TEMP/sector-model"
+          "$RUNNER_TEMP/sector-model"
+          cd crypto
+          cargo +1.100.1 fmt --check
+          cargo +1.100.1 fetch --locked
+          cargo +1.100.1 test --frozen
+          cargo +1.100.1 test --frozen --release

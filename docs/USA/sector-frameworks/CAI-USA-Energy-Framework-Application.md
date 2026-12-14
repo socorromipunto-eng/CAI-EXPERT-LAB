@@ -244,3 +244,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Energy
+
+[Deployment lab-us-en-01](../../../labs/ai/sector-mcp/sectors/cai-usa-energy.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-energy.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/energy-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/energy-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| EN-R01 | `usa.en.service_union` | `TOPOLOGY_MISMATCH` | Snapshot IDs, overlap list and distinct total |
+| EN-R02 | `usa.en.interruption_union` | `INTERVAL_OPEN` | Per-point merged intervals, units and unresolved count |
+| EN-R03 | `usa.en.supply_confirmation` | `SOURCE_UNCONFIRMED` | Source classification, endpoint attestations and change log |
+
+**Review boundary.** Duty operator + continuity lead must resolve discrepancies in service restoration accounting across operator handoffs. No switching or supply changes. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

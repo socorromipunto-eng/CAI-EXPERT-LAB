@@ -86,10 +86,10 @@ def test_sector_profiles_have_applicability_and_authority_traceability():
         )
 
 
-def test_current_sector_risk_management_agency_mappings():
-    """Pin two corrections against the CISA IRPF 1.2 sector/SRMA table."""
-    assert SECTORS["government_facilities"].srma == "General Services Administration"
-    assert SECTORS["transportation"].srma == "Department of Transportation"
+def test_nsm22_2024_co_srma_mappings():
+    """Pin both co-designations from the April 2024 NSM-22 sector list."""
+    assert SECTORS["government_facilities"].srma == "DHS and GSA"
+    assert SECTORS["transportation"].srma == "DHS and DOT"
 
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=[p.stem for p in EXAMPLES])
@@ -122,7 +122,8 @@ def test_documents_quote_the_example_outcomes():
         ex = json.loads(path.read_text(encoding="utf-8"))
         found = rows.get(path.name, [])
         assert len(found) == 1, (path.name, [d for d, _ in found])
-        _, cells = found[0]
+        name, cells = found[0]
+        assert name == SECTOR_DOCS[ex["proposal"]["context"]["sector"]], path.name
         assert cells[4] == f"{ex['expected']['status']} ({ex['expected']['decision']})", (path.name, cells[4])
         assert cells[2] == ex["lifecycle_state"], path.name
         not_allowed = "; ".join(f"{g} = {d}" for g, d in ex["expected"]["gates"] if d != "ALLOW")

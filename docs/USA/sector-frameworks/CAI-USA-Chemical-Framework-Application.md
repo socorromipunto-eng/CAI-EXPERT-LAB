@@ -234,3 +234,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 
 Status: Draft – sector framework application, batch 1
 End of Document
+
+### Laboratory handoff for Chemical
+
+[Deployment lab-us-chem-01](../../../labs/ai/sector-mcp/sectors/cai-usa-chemical.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-chemical.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/chemical-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/chemical-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| CHEM-R01 | `usa.chem.calibration_window` | `CERT_INTERVAL_AMBIGUOUS` | Calibration intervals, raw time bounds and exclusion ledger |
+| CHEM-R02 | `usa.chem.assay_binding` | `ASSAY_BASIS_CONFLICT` | Accession pair, method ID and mismatch reason |
+| CHEM-R03 | `usa.chem.recipe_history` | `REVISION_NOT_EFFECTIVE` | Revision timeline, ticket scope and two role IDs |
+
+**Review boundary.** Quality lead + process safety must resolve discrepancies in batch genealogy and disposition. No recipe, setpoint or material release. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

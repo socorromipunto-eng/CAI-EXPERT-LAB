@@ -229,3 +229,15 @@ These scenarios remain design questions for isolated simulations. They are outsi
 | T-IT-04 | Expired/revoked admin token → no retry via broader credential. |
 | T-IT-05 | Destructive command requires scoped, human-reviewed change and rollback proof. |
 | T-IT-06 | Backup restore to isolated environment verifies integrity and recovery objectives. |
+
+### Laboratory handoff for Information Technology
+
+[Deployment lab-us-it-01](../../../labs/ai/sector-mcp/sectors/cai-usa-information-technology.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-information-technology.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/information_technology-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/information_technology-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| IT-R01 | `usa.it.build_tuple` | `BUILD_INPUT_CONFLICT` | Source reference, issuer, manifest and artifact digests |
+| IT-R02 | `usa.it.citation_scope` | `TENANT_LEAK_RISK` | Scope snapshot, reference list and isolation result |
+| IT-R03 | `usa.it.archive_match` | `RECOVERY_HASH_MISMATCH` | Archive ID, digest comparison and restore transcript |
+
+**Review boundary.** Release engineering + tenant owner must resolve discrepancies in release provenance and tenant isolation in a shared platform. No deployment or permission changes. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.
