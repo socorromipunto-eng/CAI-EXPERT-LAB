@@ -1,5 +1,30 @@
 # CAI-EXPERT-LAB
 
+[16 USA sectors · profiles, MCP designs, diagrams, Rust and evidence](labs/ai/sector-mcp/SECTORS.md)
+
+[Security and reporting](SECURITY.md) · [Authorship and governance](AI-GOVERNANCE.md) · [License](LICENSE.md) · [Confidentiality](legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Sector review** · Synthetic examples only. Select a profile to see its diagram, exclusions and review criteria. The MCP designs remain proposals. Operational use is on HOLD.
+
+| Sector profile | MCP design | Diagram | Rust example |
+|---|---|---|---|
+| [Chemical](docs/USA/sector-frameworks/CAI-USA-Chemical-Framework-Application.md) | [CHEM](labs/ai/sector-mcp/sectors/cai-usa-chemical.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-chemical.svg) | [chemical](labs/ai/sector-mcp/crypto/examples/sector_review/chemical.rs) |
+| [Commercial Facilities](docs/USA/sector-frameworks/CAI-USA-Commercial-Facilities-Framework-Application.md) | [CF](labs/ai/sector-mcp/sectors/cai-usa-commercial-facilities.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-commercial-facilities.svg) | [commercial_facilities](labs/ai/sector-mcp/crypto/examples/sector_review/commercial_facilities.rs) |
+| [Communications](docs/USA/sector-frameworks/CAI-USA-Communications-Framework-Application.md) | [COMMS](labs/ai/sector-mcp/sectors/cai-usa-communications.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-communications.svg) | [communications](labs/ai/sector-mcp/crypto/examples/sector_review/communications.rs) |
+| [Critical Manufacturing](docs/USA/sector-frameworks/CAI-USA-Critical-Manufacturing-Framework-Application.md) | [MFG](labs/ai/sector-mcp/sectors/cai-usa-critical-manufacturing.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-critical-manufacturing.svg) | [critical_manufacturing](labs/ai/sector-mcp/crypto/examples/sector_review/critical_manufacturing.rs) |
+| [Dams](docs/USA/sector-frameworks/CAI-USA-Dams-Framework-Application.md) | [DAM](labs/ai/sector-mcp/sectors/cai-usa-dams.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-dams.svg) | [dams](labs/ai/sector-mcp/crypto/examples/sector_review/dams.rs) |
+| [Defense Industrial Base](docs/USA/sector-frameworks/CAI-USA-Defense-Industrial-Base-Framework-Application.md) | [DIB](labs/ai/sector-mcp/sectors/cai-usa-defense-industrial-base.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-defense-industrial-base.svg) | [defense_industrial_base](labs/ai/sector-mcp/crypto/examples/sector_review/defense_industrial_base.rs) |
+| [Emergency Services](docs/USA/sector-frameworks/CAI-USA-Emergency-Services-Framework-Application.md) | [ES](labs/ai/sector-mcp/sectors/cai-usa-emergency-services.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-emergency-services.svg) | [emergency_services](labs/ai/sector-mcp/crypto/examples/sector_review/emergency_services.rs) |
+| [Energy](docs/USA/sector-frameworks/CAI-USA-Energy-Framework-Application.md) | [EN](labs/ai/sector-mcp/sectors/cai-usa-energy.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-energy.svg) | [energy](labs/ai/sector-mcp/crypto/examples/sector_review/energy.rs) |
+| [Financial Services](docs/USA/sector-frameworks/CAI-USA-Financial-Services-Framework-Application.md) | [FIN](labs/ai/sector-mcp/sectors/cai-usa-financial-services.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg) | [financial_services](labs/ai/sector-mcp/crypto/examples/sector_review/financial_services.rs) |
+| [Food and Agriculture](docs/USA/sector-frameworks/CAI-USA-Food-and-Agriculture-Framework-Application.md) | [FA](labs/ai/sector-mcp/sectors/cai-usa-food-agriculture.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-food-agriculture.svg) | [food_agriculture](labs/ai/sector-mcp/crypto/examples/sector_review/food_agriculture.rs) |
+| [Government Services and Facilities](docs/USA/sector-frameworks/CAI-USA-Government-Facilities-Framework-Application.md) | [GOVF](labs/ai/sector-mcp/sectors/cai-usa-government-facilities.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg) | [government_facilities](labs/ai/sector-mcp/crypto/examples/sector_review/government_facilities.rs) |
+| [Healthcare and Public Health](docs/USA/sector-frameworks/CAI-USA-Healthcare-Framework-Application.md) | [HPH](labs/ai/sector-mcp/sectors/cai-usa-healthcare.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-healthcare.svg) | [healthcare](labs/ai/sector-mcp/crypto/examples/sector_review/healthcare.rs) |
+| [Information Technology](docs/USA/sector-frameworks/CAI-USA-Information-Technology-Framework-Application.md) | [IT](labs/ai/sector-mcp/sectors/cai-usa-information-technology.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-information-technology.svg) | [information_technology](labs/ai/sector-mcp/crypto/examples/sector_review/information_technology.rs) |
+| [Nuclear Reactors, Materials, and Waste](docs/USA/sector-frameworks/CAI-USA-Nuclear-Framework-Application.md) | [NUC](labs/ai/sector-mcp/sectors/cai-usa-nuclear.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-nuclear.svg) | [nuclear](labs/ai/sector-mcp/crypto/examples/sector_review/nuclear.rs) |
+| [Transportation Systems](docs/USA/sector-frameworks/CAI-USA-Transportation-Framework-Application.md) | [TRANS](labs/ai/sector-mcp/sectors/cai-usa-transportation.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-transportation.svg) | [transportation](labs/ai/sector-mcp/crypto/examples/sector_review/transportation.rs) |
+| [Water and Wastewater Systems](docs/USA/sector-frameworks/CAI-USA-Water-Framework-Application.md) | [WATER](labs/ai/sector-mcp/sectors/cai-usa-water.md) | [View SVG](labs/ai/sector-mcp/diagrams/cai-usa-water.svg) | [water](labs/ai/sector-mcp/crypto/examples/sector_review/water.rs) |
+
 [![CAI-Engine tests — main](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/actions/workflows/CAI-ENGINE-TESTS.yml/badge.svg?branch=main)](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/actions/workflows/CAI-ENGINE-TESTS.yml)
 
 **Cybersecurity Artificial Intelligence Framework** — a governance framework and
@@ -39,6 +64,17 @@ whole-chain rewrite case. Their presence is not operational security approval.
 The proposed security architecture must be reconciled and approved before
 implementation. Neither local test results nor this clarification promotes a
 new release or establishes certification or legal compliance.
+
+## Sector engineering and laboratory checks
+
+The badge above tracks main. Check the current PR head for review results.
+The [sector index](docs/USA/sector-frameworks/README.md) connects each of
+16 applications to its two engine examples and proposed MCP deployment.
+The [Rust design lab](labs/ai/sector-mcp/README.md) contains diagrams,
+a routing model and an in-memory cryptography exercise. The [verification
+plan](labs/ai/sector-mcp/review/VERIFICATION.md) separates 144 synthetic
+calculations from domain validation. No new service is activated.
+See the [PR #5 assessment](audits/CHG-CAI-PR5-002.md) for remaining gaps.
 
 ## Where to find what
 

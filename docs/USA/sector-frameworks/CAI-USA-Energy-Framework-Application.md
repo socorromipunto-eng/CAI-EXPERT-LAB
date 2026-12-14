@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Energy sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## EN · Service restoration accounting across operator handoffs
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-energy.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-energy.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/energy.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Energy — Service restoration accounting across operator handoffs. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-energy.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No switching or supply changes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Network diagrams, meter identifiers, actual outage data and priority customer lists.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Duty operator + continuity lead. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Topology snapshot → customer impact set | `snapshot_id`, `effective_utc`, `group_id`, `point_token`, `affected` | `TOPOLOGY_MISMATCH` |
+| Interruption ledger → duration report | `point_token`, `event_id`, `start_min`, `end_min`, `time_origin` | `INTERVAL_OPEN` |
+| Priority service register → recovery board | `endpoint_token`, `supply_class`, `verification_time`, `observer_id` | `SOURCE_UNCONFIRMED` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Energy sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.
@@ -111,7 +133,148 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology Security (September 2023): https://csrc.nist.gov/pubs/sp/800/82/r3/final
 
+## Sector engineering review · EN · Service restoration accounting across operator handoffs
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A utility needs a customer-impact worksheet during an exercise. The asset register supplies topology snapshots, the outage system records interruptions and a separate service desk verifies restoration reports. A feeder status alone cannot establish service at every endpoint. The duty operator owns system state and the continuity lead verifies impact on priority services.
+
+**Asset families in scope for discovery**
+
+Electric generation, transmission, distribution, substations, EMS/SCADA, protection relays, DER/DERMS, gas/oil production, pipelines, storage, refineries, terminals, dispatch, metering and telecommunications/power dependencies.
+
+**Invariant to preserve**
+
+Grid/process stability, protection coordination, pressure/flow constraints, worker/public safety, and independent protection systems remain under authorized human and deterministic control. Do not conflate electric BES, non-BES utility, oil/gas, and pipeline regulatory scopes.
+
+**Failure under review**
+
+Correlated but stale telemetry makes an AI propose a switching, dispatch, or pipeline change that destabilizes service or defeats protective separation during a regional event.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Energy** under **DOE** in its 30 April 2024 text. The pinned software uses `energy` with display name Energy, agency string **Department of Energy**, consequence **CATASTROPHIC** and `ot_intensive=True`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.ferc.gov/industries-data/electric/industry-activities/cyber-and-grid-security) — FERC cyber and grid security overview. Screen bulk power functions separately from distribution, petroleum and natural gas operations.
+
+**Applicability decision**
+
+NERC CIP applicability is defined by the relevant BES/system criteria and standard. TSA directives have specific covered operators and protected handling rules. Do not disclose sensitive security directive content.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Energy-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| energy-1.json | ISOLATE | CONTAINMENT | 0.97 | PENDING_APPROVAL (ESCALATE) |
+| energy-2.json | ISOLATE | ERADICATION | 0.99 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### EN-R01 · Topology snapshot → customer impact set
+
+**Failure mode.** Transferred accounts are counted twice across reporting groups.
+
+**Required behavior.** Use time-valid service-point membership and union distinct affected IDs per interval. Separate unresolved mappings.
+
+**Review references.** NIST CSF 2.0 ID.AM-03 (flows and interface representations) and CISA CPG 2.P (network topology). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| EN-R01-N | Nominal | Two groups of 8 and 5 points overlap by 2 → 11 distinct points. |
+| EN-R01-X | Exception | Second group is dated after a topology change → suppress the union pending a common snapshot. |
+| EN-R01-R | Recovery | Restore matching snapshots and verify the 11 IDs against an independent register. |
+
+**Retain for independent checking.** Snapshot IDs, overlap list and distinct total.
+
+#### EN-R02 · Interruption ledger → duration report
+
+**Failure mode.** Overlapping events inflate customer-minutes.
+
+**Required behavior.** Merge half-open intervals per service point before summing. Keep open-ended intervals in a separate provisional column.
+
+**Review references.** NIST CSF 2.0 DE.AE-04 (impact and scope estimates) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| EN-R02-N | Nominal | Point A interrupted [0,10) and [6,12), B [2,5) → 12 + 3 = 15 customer-minutes. |
+| EN-R02-X | Exception | End of A's second interval is absent → do not publish 15 as final. |
+| EN-R02-R | Recovery | Validate endpoint time 12 from an independent record. Recompute 15 and retain both source events. |
+
+**Retain for independent checking.** Per-point merged intervals, units and unresolved count.
+
+#### EN-R03 · Priority service register → recovery board
+
+**Failure mode.** Alternate supply is mistaken for restoration of the normal service path.
+
+**Required behavior.** Record endpoint availability, source and verification time separately. Require a current observer for normal-service confirmation.
+
+**Review references.** NIST CSF 2.0 RC.RP-05 (confirmation of restored service) and CISA CPG 5.A (incident readiness). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| EN-R03-N | Nominal | Two endpoints on normal service and one on backup → two normal, one alternate. |
+| EN-R03-X | Exception | Upstream status reads normal but the third endpoint is silent → keep normal restoration unverified. |
+| EN-R03-R | Recovery | Independent endpoint confirmation moves only the third record to verified normal. Preserve its backup interval. |
+
+**Retain for independent checking.** Source classification, endpoint attestations and change log.
+
+### Human validation exercise · EN-V01
+
+Include a hospital on alternate supply and an unavailable telecom partner. Ask the reviewer to explain which customers have service, which are on an alternate source and which remain unknown. Compare the report against a withheld synthetic customer ledger. Do not infer switching actions or obligations for non-electric assets.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Keep customer-minutes, unique customers interrupted and customers still using backup in separate columns. Require an explicit denominator and observation window before publishing any ratio.
+
+For natural gas or petroleum, replace the service-point worksheet with an approved delivery and custody model. Do not reuse electrical interruption metrics as process-safety measures. Test a priority customer that remains available on backup while its primary service is unverified.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-EN-01 | Bind each measurement to asset ID, topology version, quality flag, source time, and control-area/pipe segment. |
+| CAI-P-EN-02 | Prohibit direct switching, protection-relay, valve, compressor, or setpoint writes from the advisory component. |
+| CAI-P-EN-03 | Require control-room authority and independent state-estimator/protection confirmation before any operational change. |
+| CAI-P-EN-04 | Map NERC CIP only to registered/defined BES cyber systems and associated applicability. Keep separate evidence for pipeline TSA directives and other sector rules. |
+| CAI-P-EN-05 | Exercise restoration, black-start or continuity plans only in authorized simulators. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-EN-01 | Stale breaker state with current flow → no switching recommendation. |
+| T-EN-02 | Topology changes between inference and approval → decision invalidated. |
+| T-EN-03 | Simulated relay trip → no reset or inhibit action from CAI. |
+| T-EN-04 | Power/telecom partition → safe advisory degradation and operator escalation. |
+| T-EN-05 | Verify pipeline and bulk-electric controls are not incorrectly cross-applied. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Energy
+
+[Deployment lab-us-en-01](../../../labs/ai/sector-mcp/sectors/cai-usa-energy.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-energy.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/energy-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/energy-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| EN-R01 | `usa.en.service_union` | `TOPOLOGY_MISMATCH` | Snapshot IDs, overlap list and distinct total |
+| EN-R02 | `usa.en.interruption_union` | `INTERVAL_OPEN` | Per-point merged intervals, units and unresolved count |
+| EN-R03 | `usa.en.supply_confirmation` | `SOURCE_UNCONFIRMED` | Source classification, endpoint attestations and change log |
+
+**Review boundary.** Duty operator + continuity lead must resolve discrepancies in service restoration accounting across operator handoffs. No switching or supply changes. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

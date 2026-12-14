@@ -1,0 +1,16 @@
+[package]
+name = "cai-sector-crypto-lab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+zeroize = "1.8.2"
+ml-kem = {version = "0.3", features=["zeroize","getrandom"]}
+ml-dsa = {version = "0.1", features=["zeroize","getrandom"]}
+aes-gcm = {version = "0.10", default-features=false, features=["aes","zeroize"]}
+aes-kw = "0.2"
+aes = {version="0.8", features=["zeroize"]}
+hkdf = "0.12"
+sha2 = "0.10"
+getrandom = { version="0.4", features=["sys_rng"] }

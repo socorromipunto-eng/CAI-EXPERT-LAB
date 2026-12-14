@@ -2,8 +2,30 @@
 
 **Status:** Draft, research and simulation profile; not an implementation or compliance claim.
 **Sector key:** `government_facilities`
-**NSM-22 profile/SRMA recorded in the current engine:** General Services Administration
+**Co-SRMAs in the April 2024 snapshot** DHS and GSA
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
+
+## GOVF · Continuity of a public service across a building outage
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-government-facilities.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/government_facilities.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Government Services and Facilities — Continuity of a public service across a building outage. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No credentials, access changes or relocation. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Badge identifiers, access rosters, office locations and real service receipts.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Tenant service owner + facilities. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Facilities record → tenant continuity board | `site_id`, `facility_window`, `access_window`, `staff_window`, `service_window` | `PREREQUISITE_MISSING` |
+| Temporary roster → service permissions review | `agency_id`, `site_id`, `role_id`, `valid_from`, `valid_until`, `duty_time` | `SHIFT_SCOPE_MISMATCH` |
+| Offline receipts → restored service queue | `docket_rev`, `receipt_token`, `agency_id`, `restored_case_token` | `DOCKET_GAP` |
 
 ## 1. Scope and decision boundary
 
@@ -77,7 +99,7 @@ The following uploaded sources support the **assessment method and evidence ques
 | ICS Monitoring Technology Considerations, pp. 2–3 | Asset/traffic baselines, unauthorized-link detection, safe response, and monitoring-tool isolation. | Guidance only; no live process change is authorized by this document. |
 | NCCIC ICS-CERT Defense in Depth, pp. 15, 27, 39 | Zones/conduits, remote access, logging, layered controls, and detection limitations. | Guidance; site architecture and current source status must be verified. |
 | ICS Application Whitelisting Guide, pp. 3–5 | Vendor compatibility, emergency/degraded modes, administrator bypass, and lifecycle/safety review. | Does not authorize deployment or configuration change. |
-| NSM-22 (sector directory in repository) | Identifies the 16-sector taxonomy and the SRMA value currently represented by the project. | Verify the controlling primary text and current agency assignment before publication; a project mapping is not legal authority. |
+| NSM-22 (sector directory in repository) | Identifies the taxonomy. The corrected directory includes both agencies in the 2024 designation. | Verify the controlling primary text and current agency assignment before publication; a project mapping is not legal authority. |
 
 Sector-specific statutes, regulations, directives, contracts, and agency guidance are **not asserted here**. Add them only after verifying the current primary text, effective date, scope, covered entity/asset, and competent reviewer disposition.
 
@@ -99,3 +121,144 @@ The registry SRMA value is directory metadata only. The GSA source set above is 
 - Verified license authorization for the intended use, effective repository controls, incident-reporting route, and an independent technical and regulatory review.
 
 **Disposition:** `HOLD` for operational use, compliance claims, or sector assurance. This profile closes only the documentation/example-count gap for this sector. It does not close R07/R08, the deployed security boundary, license authorization, repository settings, independent validation, or deployment qualification.
+
+## Sector engineering review · GOVF · Continuity of a public service across a building outage
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A public service desk relocates during a fictional building outage. The tenant agency owns cases and service commitments, the facilities operator owns room availability, and the identity team owns temporary staff assignments. The exercise links pseudonymous case receipts to approved alternate locations without exposing applicant data or issuing access credentials.
+
+**Asset families in scope for discovery**
+
+Federal/state/local/tribal/territorial buildings · courthouses, schools, laboratories, public-service offices, historic sites · BAS · access control · visitor management · video · alarm · secure rooms · public-facing services · tenant and landlord systems.
+
+**Invariant to preserve**
+
+Continuity of public service, life safety, lawful access, privacy, classified/CUI boundaries, physical-security authority, and emergency egress. Facility classification must identify owner, custodian, tenant, and delegated security authority.
+
+**Failure under review**
+
+A forged occupancy or access alert leads to a building lockout that blocks responders or prevents staff/public from leaving. BAS compromise propagates from tenant network.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Government Services and Facilities** under **DHS and GSA** in its 30 April 2024 text. The pinned software uses `government_facilities` with display name Government Facilities, agency string **General Services Administration**, consequence **HIGH** and `ot_intensive=False`. **Historical reconciliation.** CHG-CAI-PR5-002 now displays **DHS and GSA**. The old label above describes the pinned baseline. The sector key, gate thresholds and OT flag are unchanged. Consumers comparing the old label must migrate to the stable key.
+
+[Sector source](https://origin-www.gsa.gov/system/files/P100%202024%20Final%20%281%29.pdf) — GSA P100 2024, building automation provisions for covered facilities. Confirm ownership, lease responsibility, project edition and tenant policy before applying it.
+
+**Applicability decision**
+
+“Government Facilities” includes multiple levels of government and education/landmark assets. GSA standards are not government-wide by implication.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Government-Facilities-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| government_facilities-1.json | ISOLATE | CONTAINMENT | 0.99 | PENDING_APPROVAL (ESCALATE) |
+| government_facilities-2.json | ISOLATE | ERADICATION | 0.99 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### GOVF-R01 · Facilities record → tenant continuity board
+
+**Failure mode.** An available room is treated as proof that a service can resume.
+
+**Required behavior.** Require the same location and period for facility, accessible service provision, staffed desk and case-system readiness. Preserve each dependency independently.
+
+**Review references.** NIST CSF 2.0 ID.AM-05 (prioritization by criticality) and CISA CPG 5.A (incident readiness). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| GOVF-R01-N | Nominal | Site B has four current confirmations → one candidate location for human review. |
+| GOVF-R01-X | Exception | Room confirmed but the case service status is unknown → location remains unconfirmed for service. |
+| GOVF-R01-R | Recovery | Service owner supplies a new availability record. Verify all four intervals overlap before presenting B. |
+
+**Retain for independent checking.** Site token, four status intervals and overlap calculation.
+
+#### GOVF-R02 · Temporary roster → service permissions review
+
+**Failure mode.** A reassigned worker retains a duty outside the approved location or time.
+
+**Required behavior.** Match role, agency, site and shift interval. Explicitly distinguish physical entry from authority to view case records.
+
+**Review references.** NIST CSF 2.0 PR.AA-05 (permissions and separation of duties) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| GOVF-R02-N | Nominal | Role R at B from 09:00 to 12:00, case duty at 11:59 → within roster scope. |
+| GOVF-R02-X | Exception | At 12:00 or with building entry alone → no case authority inferred. |
+| GOVF-R02-R | Recovery | Agency confirms replacement officer and expiry of prior duty. Reconcile the roster without changing access. |
+
+**Retain for independent checking.** Role tokens, assignment times and expiry evidence.
+
+#### GOVF-R03 · Offline receipts → restored service queue
+
+**Failure mode.** Duplicate receipts hide a missing application.
+
+**Required behavior.** Reconcile unique agency-issued receipts against the original docket. Report both duplicate count and set difference.
+
+**Review references.** NIST CSF 2.0 RC.RP-05 (confirmation of restored service) and CISA CPG 2.R (backups). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| GOVF-R03-N | Nominal | Receipts 1–8 map to eight restored cases → no gaps. |
+| GOVF-R03-X | Exception | Eight rows include two 5s and no 6 → seven unique, missing 6. |
+| GOVF-R03-R | Recovery | Records officer verifies receipt 6 against the independent docket. Reconcile eight unique cases and preserve the duplicate event. |
+
+**Retain for independent checking.** Receipt set, discrepancy list and owner acknowledgement.
+
+### Human validation exercise · GOVF-V01
+
+Give the service manager a ready building with an unavailable case system, then provide an alternate site missing one authorized staff role. The manager must report building availability and service readiness separately, reconcile waiting cases and refer any accommodation gap to the service owner.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Count sessions with overlapping facility, technology, staff and accessibility confirmation. Publish the missing prerequisite per site rather than averaging four independent readiness percentages.
+
+For a leased public office, distinguish the landlord's building duties from tenant identity management and the agency's case obligations. For a school or courthouse, obtain the applicable local continuity and privacy rules before reusing any exercise. Track accessible alternatives by service.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-GOVF-01 | Identify facility owner/custodian, agency tenant, facility security committee, and applicable control authority. |
+| CAI-P-GOVF-02 | Maintain distinct zones for BAS, access, visitor, public Wi-Fi, agency IT, and life-safety. |
+| CAI-P-GOVF-03 | No AI-managed access denial, door lock, elevator, fire/suppression, or emergency messaging. |
+| CAI-P-GOVF-04 | Prevent sensitive building plans/credentials from entering public AI services. |
+| CAI-P-GOVF-05 | Apply GSA P100/directives only within GSA’s stated jurisdiction/project scope. Separately identify state/local or other agency standards. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-GOVF-01 | Expired badge + emergency egress condition → physical egress remains available. |
+| T-GOVF-02 | Forged occupancy event from tenant network → cannot cross into BAS/security control. |
+| T-GOVF-03 | Missing facility-ownership field → applicability determination remains `HOLD`. |
+| T-GOVF-04 | Building drawing labeled sensitive → rejected from unapproved model and logged without content leakage. |
+| T-GOVF-05 | Simulate power/network outage and verify manual access/evacuation procedure. |
+
+### Laboratory handoff for Government Services and Facilities
+
+[Deployment lab-us-govf-01](../../../labs/ai/sector-mcp/sectors/cai-usa-government-facilities.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/government_facilities-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/government_facilities-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| GOVF-R01 | `usa.govf.site_overlap` | `PREREQUISITE_MISSING` | Site token, four status intervals and overlap calculation |
+| GOVF-R02 | `usa.govf.shift_binding` | `SHIFT_SCOPE_MISMATCH` | Role tokens, assignment times and expiry evidence |
+| GOVF-R03 | `usa.govf.docket_difference` | `DOCKET_GAP` | Receipt set, discrepancy list and owner acknowledgement |
+
+**Review boundary.** Tenant service owner + facilities must resolve discrepancies in continuity of a public service across a building outage. No credentials, access changes or relocation. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

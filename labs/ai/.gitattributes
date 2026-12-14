@@ -1,0 +1,7 @@
+# A clean checkout must reproduce the historical G13 Windows package.
+governed-llm/** text eol=lf
+governed-llm/verification/G10-TEST-TRACEABILITY.csv text eol=crlf
+governed-llm/verification/G11-CONTROL-MATRIX.csv text eol=crlf
+governed-llm/verification/G11-LEGACY-FINDINGS-STATUS.csv text eol=crlf
+governed-llm/verification/G11-TEST-TRACEABILITY.csv text eol=crlf
+governed-llm/verification/G13-TEST-TRACEABILITY.csv text eol=crlf

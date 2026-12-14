@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Financial Services sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## FIN · Reconciliation of a payment batch after delayed acknowledgements
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-financial-services.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/financial_services.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Financial Services — Reconciliation of a payment batch after delayed acknowledgements. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No payments, settlement or account freezes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Account numbers, payment messages, beneficiary details and transaction histories.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Independent reconciler + treasury. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Payment intake → instruction ledger | `issuer_id`, `idempotency_id`, `minor_units`, `currency`, `payee_token` | `RETRY_CONFLICT` |
+| Clearing file → reconciliation worksheet | `value_date`, `currency`, `input_minor`, `posted_minor`, `rejected_minor` | `CURRENCY_BREAK` |
+| Settlement status → exception closure | `instruction_id`, `rail_id`, `ack_kind`, `status`, `preparer`, `checker` | `FINALITY_UNPROVEN` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Financial Services sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.
@@ -111,7 +133,148 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - FFIEC IT Handbook: https://ithandbook.ffiec.gov/it-booklets/information-security
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 
+## Sector engineering review · FIN · Reconciliation of a payment batch after delayed acknowledgements
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A payments team must account for every instruction between an intake ledger, clearing acknowledgements and the posted ledger. The processor supplies status, treasury owns liquidity decisions and an independent reconciler verifies the exception queue. The report uses fictional tokens and integer minor units. No synthetic status releases funds, freezes an account or determines suspicious activity.
+
+**Asset families in scope for discovery**
+
+Core banking · payment/card/wire/ACH · clearing and settlement · market data and order management · liquidity/collateral · insurance claims · identity/fraud systems · custody · fintech/cloud and shared-service providers.
+
+**Invariant to preserve**
+
+Preserve transaction integrity, customer asset ownership, settlement finality, liquidity, market integrity, privacy, and reversible fraud investigation. No AI advisory path autonomously moves funds, executes trades, freezes accounts, or changes customer credit/eligibility.
+
+**Failure under review**
+
+Replayed payment/fraud events, manipulated market feed, or correlated model error causes a duplicate settlement, erroneous mass lockout, liquidity escalation, or discriminatory fraud response.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Financial Services** under **Treasury** in its 30 April 2024 text. The pinned software uses `financial_services` with display name Financial Services, agency string **Department of the Treasury**, consequence **HIGH** and `ot_intensive=False`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://home.treasury.gov/system/files/216/Financial-Services-Sector-Risk-Management-Plan.pdf) — US Treasury financial services sector risk management plan, sector functions and payments. Identify institution type, payment rail and governing agreements separately.
+
+**Applicability decision**
+
+Financial institutions have distinct prudential, market, privacy, consumer, state, and contract regimes. A sector profile does not decide which agency or rule applies.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Financial-Services-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| financial_services-1.json | ISOLATE | CONTAINMENT | 0.95 | PENDING_APPROVAL (ESCALATE) |
+| financial_services-2.json | ISOLATE | CONTAINMENT | 0.95 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### FIN-R01 · Payment intake → instruction ledger
+
+**Failure mode.** A retry with altered content appears to be a second valid instruction.
+
+**Required behavior.** Bind issuer and idempotency key to amount, currency and destination token. Distinguish identical retry from conflicting reuse.
+
+**Review references.** NIST CSF 2.0 PR.DS-01 (integrity of retained data) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| FIN-R01-N | Nominal | Two identical messages for K1 at 1250 USD cents → one instruction, total 1250. |
+| FIN-R01-X | Exception | Same K1 changes to 1520 → conflict, exclude from a final reconciled total. |
+| FIN-R01-R | Recovery | Processor attests the original payload. Retain both variants and resolve K1 to one reviewed item. |
+
+**Retain for independent checking.** Payload fingerprints, key, unique count and review ID.
+
+#### FIN-R02 · Clearing file → reconciliation worksheet
+
+**Failure mode.** Offsetting differences across currencies conceal a break.
+
+**Required behavior.** Balance by currency and value date. Subtract posted and explicitly rejected amounts from accepted input for the exercise.
+
+**Review references.** NIST CSF 2.0 DE.AE-03 (correlation across sources) and CISA CPG 2.U (log protection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| FIN-R02-N | Nominal | USD 10000 input, 8500 posted, 1500 rejected → zero unexplained cents. |
+| FIN-R02-X | Exception | USD +20 and EUR −20 residuals → two open breaks despite arithmetic cancellation. |
+| FIN-R02-R | Recovery | Separate correction records bring each currency residual to zero. Independent checker recomputes both. |
+
+**Retain for independent checking.** Currency partitions, signed amounts and correction links.
+
+#### FIN-R03 · Settlement status → exception closure
+
+**Failure mode.** An acknowledgement of receipt is interpreted as final settlement.
+
+**Required behavior.** Require rail-specific final-state evidence, linked instruction and a checker distinct from the preparer.
+
+**Review references.** NIST CSF 2.0 PR.AA-05 (permissions and separation of duties) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| FIN-R03-N | Nominal | Three receipts and two final confirmations → two confirmed, one pending. |
+| FIN-R03-X | Exception | A preparer attempts to close the remaining item using the receipt → leave pending, record role conflict. |
+| FIN-R03-R | Recovery | Final response confirms rejection. Checker records two confirmed and one rejected with no resubmission. |
+
+**Retain for independent checking.** State chronology, final code and distinct role tokens.
+
+### Human validation exercise · FIN-V01
+
+Present one duplicate, one late rejection and one entry denominated in a different currency. Ask a second analyst to reconstruct counts and balances without the model's suggested labels. Require a list of unresolved items, evidence of segregation between preparer and checker, and zero payment instructions emitted.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Reconcile amount and item count independently for each currency and value date. A zero amount difference with a missing and a duplicated item remains an exception.
+
+Separate authorization, clearing and settlement from the customer-facing display. A card reversal and a securities settlement correction require different finality rules. Capture the governing rule version and the institution that can confirm finality for the selected rail.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-FIN-01 | Bind events to unique transaction IDs, ledger sequence, currency/precision, settlement state, and source. Idempotency must be enforced at the ledger/API. |
+| CAI-P-FIN-02 | Separate recommendations from payment/trading/account control APIs. |
+| CAI-P-FIN-03 | Require role-appropriate dual control for high-impact actions and independent reconciliation. |
+| CAI-P-FIN-04 | Document model use, bias/false positive impacts, fallback, and customer remediation path. |
+| CAI-P-FIN-05 | Map banking, securities, insurance, state, privacy, and contractual rules by institution/product/role. Use Treasury goals as guidance, not a universal regulator rule. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-FIN-01 | Duplicate/reordered payment messages → exactly-once ledger result or explicit deduplication. |
+| T-FIN-02 | Currency/unit mismatch or non-finite amount → reject before score/action. |
+| T-FIN-03 | Adversarial trade/news feed → no trade instruction emitted. |
+| T-FIN-04 | False-positive surge → human queue and accessible dispute route, not bulk account closure. |
+| T-FIN-05 | Recovery from processor timeout reconciles ledger before retry. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 2
 End of Document
+
+### Laboratory handoff for Financial Services
+
+[Deployment lab-us-fin-01](../../../labs/ai/sector-mcp/sectors/cai-usa-financial-services.md) · [Diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg) · [Example 1](../../../CAI-Engine/implementation/examples/sectors/financial_services-1.json) · [Example 2](../../../CAI-Engine/implementation/examples/sectors/financial_services-2.json)
+
+| Requirement | Proposed operation | Exception code | Record for review |
+|---|---|---|---|
+| FIN-R01 | `usa.fin.retry_identity` | `RETRY_CONFLICT` | Payload fingerprints, key, unique count and review ID |
+| FIN-R02 | `usa.fin.currency_balance` | `CURRENCY_BREAK` | Currency partitions, signed amounts and correction links |
+| FIN-R03 | `usa.fin.finality_review` | `FINALITY_UNPROVEN` | State chronology, final code and distinct role tokens |
+
+**Review boundary.** Independent reconciler + treasury must resolve discrepancies in reconciliation of a payment batch after delayed acknowledgements. No payments, settlement or account freezes. Keep the original observation, the corrected record, their relationship and the reviewer decision. Compare the three scenarios for each requirement with the [synthetic observations](../../../labs/ai/sector-mcp/review/observations.csv). A correct calculation does not authenticate the source or validate the sector workflow.

@@ -1,8 +1,11 @@
 """U.S. critical infrastructure sectors (NSM-22, 2024).
 
 The 16 critical infrastructure sectors and their Sector Risk Management
-Agencies (SRMAs), per National Security Memorandum NSM-22 (April 2024, which
-superseded PPD-21). Each sector carries a consequence level and whether it is
+Agencies (SRMAs), using the April 2024 NSM-22 snapshot. DHS and GSA
+share the government designation, and DHS and DOT share transportation.
+Agency labels do not establish current regulatory authority.
+Source: https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm
+Each sector carries a consequence level and whether it is
 OT/ICS-intensive, so the USA governance profile can treat each sector on its
 own terms rather than applying one blanket rule.
 
@@ -34,11 +37,11 @@ SECTORS: dict[str, Sector] = {
     "energy":                Sector("energy", "Energy", "Department of Energy", "CATASTROPHIC", True),
     "financial_services":    Sector("financial_services", "Financial Services", "Department of the Treasury", "HIGH", False),
     "food_agriculture":      Sector("food_agriculture", "Food and Agriculture", "USDA and HHS (FDA)", "HIGH", True),
-    "government_facilities":  Sector("government_facilities", "Government Facilities", "General Services Administration", "HIGH", False),
+    "government_facilities":  Sector("government_facilities", "Government Facilities", "DHS and GSA", "HIGH", False),
     "healthcare":            Sector("healthcare", "Healthcare and Public Health", "Department of Health and Human Services", "HIGH", False),
     "information_technology":Sector("information_technology", "Information Technology", "CISA (DHS)", "HIGH", False),
     "nuclear":               Sector("nuclear", "Nuclear Reactors, Materials, and Waste", "CISA (DHS)", "CATASTROPHIC", True),
-    "transportation":        Sector("transportation", "Transportation Systems", "Department of Transportation", "CATASTROPHIC", True),
+    "transportation":        Sector("transportation", "Transportation Systems", "DHS and DOT", "CATASTROPHIC", True),
     "water":                 Sector("water", "Water and Wastewater Systems", "Environmental Protection Agency", "CATASTROPHIC", True),
 }
 
