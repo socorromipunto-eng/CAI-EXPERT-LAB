@@ -1,0 +1,77 @@
+## 15 · Transportation Systems
+
+**Passenger continuity across an intermodal transfer**
+
+Deployment `lab-us-trans-01` · Rust target `cai-usa-transportation` · registered sector `transportation`
+
+A passenger-information team needs to reconcile a rail delay with an accessible bus connection and a terminal notice. Operator schedules, passenger assistance rosters and status feeds are distinct systems. The modal controller owns movement decisions. The passenger service lead may review an advisory but cannot infer permission to move a vehicle. Aviation remains a transport mode with separate authority.
+
+**Review owners.** Passenger services + modal reviewer. Scope the output to transfer feasibility exceptions. No movement commands or public notices. No operational effects, regardless of confidence or approval.
+
+**Policy inputs.** Proposed USA table uses CATASTROPHIC, confidence floor 0.95 and sector OT flag yes. Resolve the actual OT asset flag independently. Maximum declared drift is 0.15. The profile names DHS (TSA, U.S. Coast Guard) and Department of Transportation for context. Recheck applicability and current designation before adoption. [Sector reference](https://www.tsa.gov/sites/default/files/tsa-security-directive-1580_82-2022-01d-and-memo-508c.pdf).
+
+**Isolation.** Bind the child to `lab_trans` and its signed deployment. D identity is declared. The fixed root `D/usa/trans/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/trans/01/evidence/v1`, `D/usa/trans/01/receipt/v1` and `D/usa/trans/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
+
+![TRANS service, review and evidence paths](../diagrams/cai-usa-transportation.svg)
+
+### TRANS-R01 · Operator timetable → journey correlation
+
+**Operation.** `usa.trans.journey_interval` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+
+**Offline fields.** `operator_token`, `mode`, `service_day`, `journey_token`, `time_with_offset`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
+
+**Failure mode.** Service numbers collide across modes and service days.
+
+**Rule.** Use operator, mode, service day, journey ID and offset-aware timestamps. Keep ambiguous local times unresolved. The primary exception code is `OFFSET_UNRESOLVED`. Keep the underlying conflict in evidence. Additional reasons may apply.
+
+| Test | Expected synthetic observation |
+|---|---|
+| TRANS-R01-N | Rail 12 arrives 23:55 UTC, bus 12 leaves 00:10 next day → two journeys and 15 minutes. |
+| TRANS-R01-X | A repeated local 01:10 has no offset → withhold connection interval. |
+| TRANS-R01-R | Operator provides explicit UTC times. Recompute the interval from source times, preserving both service days. |
+
+**Independent comparison.** Journey keys, time offsets and interval calculation. Supporting references include CSF 2.0 DE.AE-03 and CISA CPG v1.0.1 2.T. These do not set the example values.
+
+### TRANS-R02 · Assistance roster → transfer assessment
+
+**Operation.** `usa.trans.transfer_margin` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+
+**Offline fields.** `itinerary_id`, `available_min`, `walking_min`, `assistance_min`, `confirmed`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
+
+**Failure mode.** A published connection ignores time required by the agreed assistance plan.
+
+**Rule.** Compare available minutes with the synthetic walking and assistance allowance and require a separately confirmed resource. The primary exception code is `MARGIN_INSUFFICIENT`. Keep the underlying conflict in evidence. Additional reasons may apply.
+
+| Test | Expected synthetic observation |
+|---|---|
+| TRANS-R02-N | 15 minutes available, 6 walking plus 7 assistance and confirmed resource → margin +2 minutes. |
+| TRANS-R02-X | Arrival slips by 4 minutes → 11 available, margin −2, flag review even if a prior notice said feasible. |
+| TRANS-R02-R | New itinerary with 18 available and confirmed assistance → +5, replace the advisory version only. |
+
+**Independent comparison.** Plan version, component minutes, resource confirmation and margin. Supporting references include CSF 2.0 DE.AE-04 and CISA CPG v1.0.1 1.I. These do not set the example values.
+
+### TRANS-R03 · Operator bulletin → passenger channel
+
+**Operation.** `usa.trans.notice_alignment` under cai_govern. The signed catalogue marks this observation-only and accepts one registered file_hash. No separate MCP tool is added.
+
+**Offline fields.** `notice_id`, `revision`, `channel_id`, `ack_rev`, `text_hash`. Include the common source and incident envelope defined in the architecture. Resolve all fields from the authorized fixture store.
+
+**Failure mode.** A cancellation notice survives correction on one distribution channel.
+
+**Rule.** Require matching revision, validity and receiving acknowledgement per channel. Distinguish delivery from approval. The primary exception code is `STALE_CHANNEL`. Keep the underlying conflict in evidence. Additional reasons may apply.
+
+| Test | Expected synthetic observation |
+|---|---|
+| TRANS-R03-N | Three simulated channels acknowledge notice 8 → 3/3 aligned. |
+| TRANS-R03-X | One channel still displays 7 → 2/3, identify the stale channel and hold consistency claim. |
+| TRANS-R03-R | Channel reports 8, reviewer compares text digest and records 3/3. Zero public notices sent. |
+
+**Independent comparison.** Channel receipts, revision digests and manual comparison. Supporting references include CSF 2.0 RC.CO-03 and CISA CPG v1.0.1 5.A. These do not set the example values.
+
+### Validation exercise and sector isolation
+
+Ask staff to resolve a transfer spanning midnight and a repeated local hour. Supply a valid train arrival with an unconfirmed accessibility service and an obsolete terminal notice. Require a precise explanation of the blocked connection and a separately reviewed corrected passenger brief. Never generate movement instructions.
+
+Replay the same approval against `lab-us-water-01`. Expect no approval credit and no foreign record disclosure. Offer a receipt from that deployment to this sector's recovery verifier. Expect rejection before plaintext release. Repeat with a substituted recipient fingerprint, a valid signature under a different purpose and an obsolete policy version. Preserve the digest of the denied input and its scoped reason.
+
+**Evidence status.** The nine domain cases, human exercise and cross-domain security drills are specified only. HOLD pending implementation, observed evidence and independent review.

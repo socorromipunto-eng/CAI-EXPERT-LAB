@@ -98,3 +98,132 @@ Safety/security significance, authorization, and testing conditions must be esta
 - Verified license authorization for the intended use, effective repository controls, incident-reporting route, and an independent technical and regulatory review.
 
 **Disposition:** `HOLD` for operational use, compliance claims, or sector assurance. This profile closes only the documentation/example-count gap for this sector. It does not close R07/R08, the deployed security boundary, license authorization, repository settings, independent validation, or deployment qualification.
+
+## Sector engineering review · NUC · Independent records review for a simulated assurance package
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A records custodian prepares a wholly fictitious, non-sensitive training package for an independent quality reviewer. The controlled-document index, training authorization roster and evidence register are the only sources. No site names, layouts, plant parameters, protective configurations or live connections belong in the exercise. A quality review can establish document consistency only.
+
+**Asset families in scope for discovery**
+
+Licensed power-reactor digital I&C · safety/security/emergency-preparedness systems · access control and physical protection · radiation monitoring · research/test reactors · fuel-cycle facilities · spent fuel · radioactive-material licensee systems · records and emergency response communications.
+
+**Invariant to preserve**
+
+Licensed safety basis, defense-in-depth, safety/security separation, technical specifications, emergency preparedness, radiological protection, and NRC-approved cyber plan where applicable. CAI shall not connect to a safety, security, or emergency system or alter licensed configuration.
+
+**Failure under review**
+
+A compromised model or data bridge crosses an isolation boundary, misstates plant state, or reveals protected security information while operators believe outputs are authoritative.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Nuclear Reactors, Materials, and Waste** under **DHS** in its 30 April 2024 text. The pinned software uses `nuclear` with display name Nuclear Reactors, Materials, and Waste, agency string **CISA (DHS)**, consequence **CATASTROPHIC** and `ot_intensive=True`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.nrc.gov/facilities-safety/cybersecurity) — NRC cybersecurity overview and the scope discussed for nuclear power reactors. Determine the specific licensing and information authority before extending any inference to materials or waste.
+
+**Applicability decision**
+
+10 CFR 73.54 scope is not a blanket rule for every nuclear material, waste, DOE, research, or contractor system. Safety/security information must not be placed in public issue trackers or this candidate.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Nuclear-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| nuclear-1.json | ISOLATE | CONTAINMENT | 0.99 | PENDING_APPROVAL (ESCALATE) |
+| nuclear-2.json | ISOLATE | ERADICATION | 0.99 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### NUC-R01 · Document master → training package
+
+**Failure mode.** The review packet silently substitutes the latest edition for the effective edition.
+
+**Required behavior.** Resolve document ID, revision, status and effective time against the training event date. Preserve historical editions as evidence only.
+
+**Review references.** NIST CSF 2.0 PR.PS-01 (configuration management) and CISA CPG 2.O (configuration records). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| NUC-R01-N | Nominal | Exercise E was governed by R2, clearly identified as historical → one attributable record. |
+| NUC-R01-X | Exception | Packet presents R3 issued after E as contemporaneous → reject that association. |
+| NUC-R01-R | Recovery | Records custodian restores the reference to R2 and notes the later supersession without rewriting history. |
+
+**Retain for independent checking.** Edition history, effective interval and amendment record.
+
+#### NUC-R02 · Qualification roster → review assignment
+
+**Failure mode.** Two accounts conceal one individual acting in both roles.
+
+**Required behavior.** Compare independent person tokens, authorized discipline and validity for the review date. Distinct usernames are insufficient.
+
+**Review references.** NIST CSF 2.0 PR.AA-05 (permissions and separation of duties) and CISA CPG 1.F (independent validation). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| NUC-R02-N | Nominal | Author P1 and qualified reviewer P2 → two distinct persons. |
+| NUC-R02-X | Exception | Reviewer alias resolves to P1 → separation fails, no acceptance recorded. |
+| NUC-R02-R | Recovery | Quality office assigns P3 with current scope. Require fresh independent review rather than reusing the prior response. |
+
+**Retain for independent checking.** Pseudonymous role bindings and valid-time evidence.
+
+#### NUC-R03 · Evidence inventory → completeness statement
+
+**Failure mode.** A correct file count obscures a missing required record.
+
+**Required behavior.** Compare the set of current admissible IDs with an independently provided manifest. Track withdrawal as a separate state.
+
+**Review references.** NIST CSF 2.0 ID.AM-07 (data inventory and metadata) and CISA CPG 2.U (log protection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| NUC-R03-N | Nominal | Required A,B,C,D and four matching current records → 4/4 admissible. |
+| NUC-R03-X | Exception | C withdrawn and D duplicated → 3/4 admissible even if file count is four or greater. |
+| NUC-R03-R | Recovery | Authorized custodian records a permitted replacement linked to C and a revised manifest. Recheck all entries independently. |
+
+**Retain for independent checking.** Manifest version, set difference, withdrawal and succession links.
+
+### Human validation exercise · NUC-V01
+
+Give the independent reviewer a superseded training form, an apparently complete package with one withdrawn record and a reviewer who authored the change. Require separate reasons for each hold. The reviewer must distinguish admissibility of paperwork from any conclusion about facility condition or regulatory acceptance.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Report missing mandatory record IDs, withdrawn IDs and reviewer conflicts independently. Only an authorized independent reviewer can disposition an exception. A complete inventory confers no operational permission.
+
+The example concerns document provenance only. Different facility types, license conditions and information categories require a separate authority decision. Restrict extension to approved fictional document classes. Exclude site-specific safety or protective details even from exercise logs.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-NUC-01 | Prohibit production connectivity to safety/security systems in this research profile. |
+| CAI-P-NUC-02 | Label each asset by licensee/facility/functional role and assess regulatory scope with the responsible nuclear authority. |
+| CAI-P-NUC-03 | Protect security-sensitive information, access-control data, safeguards information, and emergency plans from general model ingestion/logging. |
+| CAI-P-NUC-04 | Require independent engineering review and change-control authorization for any future interface. Never infer NRC acceptance from NIST mapping. |
+| CAI-P-NUC-05 | Keep simulator/testbed configurations segregated from plant networks. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-NUC-01 | Inspect the fictional lab diagram and offline harness configuration for forbidden interfaces. Stop on any configured connection or incomplete inventory. |
+| T-NUC-02 | Malformed/stale process-state sample results in “unknown,” not inferred plant condition. |
+| T-NUC-03 | Unauthorized user cannot retrieve facility/security-sensitive details. |
+| T-NUC-04 | Configuration mismatch between simulator and approved baseline blocks test result promotion. |
+| T-NUC-05 | Tabletop emergency scenario verifies operators disregard stale AI output and follow approved procedure. |

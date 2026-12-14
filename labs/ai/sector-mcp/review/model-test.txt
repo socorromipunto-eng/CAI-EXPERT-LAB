@@ -1,0 +1,18 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+9d71e3bab18e6387e2525ccb87059fb5d578bf0268bb6728548304f5919952e5  mcpdesk/contracts/sector_model.rs
+
+running 6 tests
+test tests::all_48_local_names_require_further_checks ... ok
+test tests::control_operations_are_never_in_the_catalogue ... ok
+test tests::domains_are_unique ... ok
+test tests::mismatched_deployment_or_registry ... ok
+test tests::reject_720_foreign_operation_pairs ... ok
+test tests::reject_aliases_and_trailing_bytes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

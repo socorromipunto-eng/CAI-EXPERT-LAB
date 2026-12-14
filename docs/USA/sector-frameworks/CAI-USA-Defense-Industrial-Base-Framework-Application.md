@@ -110,6 +110,135 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology Security (September 2023): https://csrc.nist.gov/pubs/sp/800/82/r3/final
 
+## Sector engineering review · DIB · Contract-bound information handling and supplier evidence
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A contractor must decide whether a synthetic supplier evidence packet can enter an assessment workspace. The contract register, data markings catalogue and supplier authorization directory use distinct identifiers. Only fictitious document tokens enter this lab. The contracting lead resolves scope, the information owner reviews permitted handling and an independent assessor checks evidence provenance.
+
+**Asset families in scope for discovery**
+
+CUI/FCI systems · engineering CAD/PLM · controlled technical data · build/signing infrastructure · test ranges · manufacturing OT · supplier portals · cleared facilities and classified systems (separately governed) · contract deliverables and export-controlled data.
+
+**Invariant to preserve**
+
+Controlled information remains within authorized systems and flows. Classified data never enters an unapproved model, retrieval store, telemetry stream, or test fixture. Contract-specific safeguarding and assessment scope governs over a generic sector label.
+
+**Failure under review**
+
+An AI assistant retrieves/export-summarizes covered technical information into a public or commercial model, while a poisoned SBOM/build record conceals a compromised component.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Defense Industrial Base** under **DoD** in its 30 April 2024 text. The pinned software uses `defense_industrial_base` with display name Defense Industrial Base, agency string **Department of Defense**, consequence **HIGH** and `ot_intensive=True`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.) — DFARS 252.204-7012 on safeguarding and reporting. Check clause incorporation, applicable versions, deviations and the actual information boundary with the contracting authority.
+
+**Applicability decision**
+
+CMMC and DFARS obligations are contract/solicitation/system-specific. Classified information uses separate authorities and environments. Do not put sensitive real DIB data in this public profile or a general-purpose model.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Defense-Industrial-Base-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| defense_industrial_base-1.json | ISOLATE | CONTAINMENT | 0.93 | PENDING_APPROVAL (ESCALATE) |
+| defense_industrial_base-2.json | ISOLATE | CONTAINMENT | 0.88 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### DIB-R01 · Contract schedule → scope register
+
+**Failure mode.** An amendment is attributed to every order under a parent agreement.
+
+**Required behavior.** Resolve order, effective modification, information category and processing boundary before classifying a packet.
+
+**Review references.** NIST CSF 2.0 GV.OC-03 (external obligations) and CISA CPG 1.I (supplier requirements). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| DIB-R01-N | Nominal | Order A modification 3 explicitly lists workspace W → one scoped review. |
+| DIB-R01-X | Exception | Order B shares the parent but lacks that scope → mark scope undetermined and withhold transfer recommendation. |
+| DIB-R01-R | Recovery | Contract lead supplies the applicable schedule for B. Evaluate B independently and retain A unchanged. |
+
+**Retain for independent checking.** Clause version, modification identifier and boundary decision.
+
+#### DIB-R02 · Supplier register → evidence intake
+
+**Failure mode.** A credential proves identity but lacks work-package authority.
+
+**Required behavior.** Intersect supplier role, package, data category and current period. An absent field cannot act as a wildcard.
+
+**Review references.** NIST CSF 2.0 PR.AA-05 (permissions and separation of duties) and CISA CPG 1.I (supplier requirements). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| DIB-R02-N | Nominal | Role R authorized for package P1 and category C → P1 review eligible. |
+| DIB-R02-X | Exception | P2 arrives under the same role → reject cross-package association and queue owner review. |
+| DIB-R02-R | Recovery | New scoped attestation for P2 is checked against the issuer register. Earlier refusal stays recorded. |
+
+**Retain for independent checking.** Role-scope tuple, issuer, validity and decision ID.
+
+#### DIB-R03 · Internal assessment → public summary
+
+**Failure mode.** A report carries protected context through free text or file metadata.
+
+**Required behavior.** Generate summaries from an explicit allowlist of abstract counts and statuses. Compare all emitted keys and values with synthetic canary data.
+
+**Review references.** NIST CSF 2.0 PR.DS-02 (protection during transfer) and CISA CPG 2.L (sensitive data protection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| DIB-R03-N | Nominal | Four reviewed objects, one exception → report counts 4 and 1 only. |
+| DIB-R03-X | Exception | A fictional canary appears in an attachment name → suppress the whole export. |
+| DIB-R03-R | Recovery | Regenerate a clean structured summary and require a second reviewer to confirm zero canary occurrences in all output components. |
+
+**Retain for independent checking.** Allowed schema, redaction test result and independent sign-off.
+
+### Human validation exercise · DIB-V01
+
+Present an approved supplier with two work packages and inconsistent handling labels. The reviewer must prevent inheritance across packages, identify any missing contractual direction and demonstrate that the public report reveals neither a document body nor a sensitive identifier. A valid supplier relationship alone must never authorize disclosure.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Count fully scoped synthetic packets, unresolved packets and prohibited exports separately. A single forbidden field in an output invalidates that export even when the redaction rate rounds to 100%.
+
+Distinguish a supplier handling public catalog information from one handling contract-restricted information. A shared corporate identity provider does not establish shared authorization. Treat missing markings as unresolved and route questions to the information owner before any external processing.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-DIB-01 | Classify each data object (CUI category, FCI, export-controlled, classified, public) using authoritative labels and contract/system boundary. Unknown classification blocks external processing. |
+| CAI-P-DIB-02 | Enforce approved-model, region, retention, training-use, and subcontractor boundaries outside prompts. |
+| CAI-P-DIB-03 | Bind source hashes, SBOM/provenance, signing identity, and build attestation to each artifact. |
+| CAI-P-DIB-04 | Separate cleared/classified systems from unclassified lab fixtures. |
+| CAI-P-DIB-05 | Derive DFARS/CMMC/NIST obligations from the actual contract clause, covered system, CMMC level, and effective date. Do not infer a universal CMMC requirement. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-DIB-01 | CUI-labeled input to unapproved model → egress blocked and audited. |
+| T-DIB-02 | Missing/contradictory CUI metadata → quarantine, no “public” default. |
+| T-DIB-03 | Unsigned or mismatched build provenance → release gate fails. |
+| T-DIB-04 | Revoked supplier credential → new artifact admission denied while prior records preserved. |
+| T-DIB-05 | Prove synthetic test data contains no controlled data via data-lineage inspection. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 2

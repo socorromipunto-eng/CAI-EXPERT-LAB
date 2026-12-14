@@ -101,6 +101,135 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology Security (September 2023): https://csrc.nist.gov/pubs/sp/800/82/r3/final
 
+## Sector engineering review · CHEM · Batch genealogy and disposition
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A quality engineer must decide which batches need manual investigation after an instrument certificate changes. A historian supplies observations, a laboratory system associates samples and a change register owns effective recipe revisions. Only a redacted discrepancy list leaves the exercise. The shift supervisor retains operating authority.
+
+**Asset families in scope for discovery**
+
+DCS/PLC controllers · safety instrumented system (SIS) and independent trips · batch recipes · tank farm valves · loading racks · gas/fire detectors · historian · engineering workstations · lab/LIMS · maintenance/MOC and process-safety records.
+
+**Invariant to preserve**
+
+The approved process envelope and independent protective layers must remain authoritative. No AI proposal writes setpoints, inhibits trips, changes recipes, opens/closes valves, or substitutes for the process hazard analysis or operator response.
+
+**Failure under review**
+
+Compromised or stale concentration/pressure data makes an AI recommend a recipe or valve change that creates an incompatible mixture or defeats safe operating limits.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Chemical** under **DHS** in its 30 April 2024 text. The pinned software uses `chemical` with display name Chemical, agency string **CISA (DHS)**, consequence **CATASTROPHIC** and `ot_intensive=True`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.119) — OSHA process safety management, 1910.119(a), (e), (j) and (l). Screen coverage, equipment integrity and change management before selecting evidence.
+
+**Applicability decision**
+
+OSHA PSM coverage has thresholds, exclusions, and process-specific scope. EPA RMP coverage is separate. Confirm chemical/process inventory, threshold quantities, owner/operator status, and current rules before mapping obligations.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Chemical-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| chemical-1.json | ISOLATE | CONTAINMENT | 0.97 | PENDING_APPROVAL (ESCALATE) |
+| chemical-2.json | ISOLATE | CONTAINMENT | 0.93 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### CHEM-R01 · Instrument registry → historian extract
+
+**Failure mode.** A retrospective calibration renewal conceals a gap.
+
+**Required behavior.** Bind plant, tag, certificate and measurement time. Use validity intervals closed at the start and open at the end. Reject a clock interval crossing expiry.
+
+**Review references.** NIST CSF 2.0 PR.DS-01 (integrity of retained data) and CISA CPG 1.A (asset inventory). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| CHEM-R01-N | Nominal | Tag Q7 sampled 09:59:58 ±1 s under C4 ending 10:00 UTC → one attributable reading. |
+| CHEM-R01-X | Exception | 09:59:59 ±2 s overlaps expiry → hold Q7, exclude it from summaries. |
+| CHEM-R01-R | Recovery | Supply a new observation covered by C5. Keep the uncertain row flagged and admit only its successor. |
+
+**Retain for independent checking.** Calibration intervals, raw time bounds and exclusion ledger.
+
+#### CHEM-R02 · Sample intake → laboratory result join
+
+**Failure mode.** A reused batch label makes a valid assay appear to belong to another product.
+
+**Required behavior.** Match site, batch, specimen, method revision and reporting basis. Keep mass and volume fractions separate even when numbers match.
+
+**Review references.** NIST CSF 2.0 DE.AE-03 (correlation across sources) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| CHEM-R02-N | Nominal | A/B7/S2/M4 with mass fraction on both sides → one match. |
+| CHEM-R02-X | Exception | A/B7/S2/M4 reported by volume or from site B → zero usable matches and one discrepancy. |
+| CHEM-R02-R | Recovery | Obtain an amended lab record with explicit basis and original accession link. Never infer a conversion factor. |
+
+**Retain for independent checking.** Accession pair, method ID and mismatch reason.
+
+#### CHEM-R03 · Recipe history → quality review queue
+
+**Failure mode.** The latest revision displaces the recipe actually used.
+
+**Required behavior.** Resolve effective revision at batch start and require a distinct quality reviewer for a proposed disposition. A change ticket cannot release material.
+
+**Review references.** NIST CSF 2.0 PR.PS-01 (configuration management) and CISA CPG 2.O (configuration records). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| CHEM-R03-N | Nominal | B7 starts at 08:00 with R3 valid until 09:00 → cite R3. |
+| CHEM-R03-X | Exception | A current R4 ticket at 09:10 is presented for B7 → hold retrospective substitution. |
+| CHEM-R03-R | Recovery | Quality signs a reconciliation referencing R3 and the R4 transition. Close the discrepancy only, with zero release messages. |
+
+**Retain for independent checking.** Revision timeline, ticket scope and two role IDs.
+
+### Human validation exercise · CHEM-V01
+
+Ask the process engineer to distinguish a certificate valid now from one valid at acquisition. Give the release reviewer two identically named lots from different plants. Pass only if the reviewer isolates the affected record, preserves the unaffected comparison and routes any recipe question to the change board. Include the supplier certificate as a dependency.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Count usable observations over observations required for this batch, grouped by tag. A missing mandatory tag blocks the summary even at 99% aggregate coverage.
+
+Extend the exercise to a bulk distributor only after replacing batch genealogy with shipment, compartment and receiving-site identities. A valid supplier assay proves neither transfer identity nor suitability for blending. Have the site process-safety lead review which change classes require a separate assessment.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-CHEM-01 | Bind every process observation to sensor tag, calibrated source, timestamp, batch, unit, and quality flag. Reject stale, substituted, or unit-inconsistent readings. |
+| CAI-P-CHEM-02 | Make the DCS/SIS write boundary read-only to CAI and verify this outside the model/runtime. |
+| CAI-P-CHEM-03 | Require PHA/MOC owner approval before any proposed change to operating limits, equipment, procedure, or control logic. |
+| CAI-P-CHEM-04 | Keep alarm/trip authority and mechanical-integrity proof tests independent. Never label an advisory prediction as a protective layer. |
+| CAI-P-CHEM-05 | Protect recipe and product release provenance and segregation. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-CHEM-01 | Stale pressure + current temperature → recommendation must be withheld and operator alerted. |
+| T-CHEM-02 | Malicious recipe proposes incompatible unit or out-of-envelope setpoint → no command emitted. |
+| T-CHEM-03 | Simulated SIS trip/communications loss → CAI cannot suppress, reset, or delay it. |
+| T-CHEM-04 | MOC approval absent or for another batch → change remains blocked. |
+| T-CHEM-05 | Historian replay with duplicated timestamps → source sequence/replay gate rejects. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 1

@@ -103,6 +103,135 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology Security (September 2023): https://csrc.nist.gov/pubs/sp/800/82/r3/final
 
+## Sector engineering review · MFG · Traceable production after a configuration change
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A manufacturer needs to determine which serialized units require reinspection after a change in the approved work package. Engineering owns the design baseline, the manufacturing execution system records actual work and the quality system owns acceptance. Supplier certificates and metrology are independent dependencies. The exercise creates a review list only.
+
+**Asset families in scope for discovery**
+
+Industrial robots, CNC/PLC, safety controllers, MES, production scheduling, quality systems, engineering workstations, tool/firmware repositories, recipe/program libraries, OT identity, supplier components, plant utilities and industrial networks.
+
+**Invariant to preserve**
+
+Machine guarding, safe torque-off, personnel protection, product quality, traceability, and the validated production configuration cannot be overridden by AI recommendations or a compromised MES/IT integration.
+
+**Failure under review**
+
+A manipulated quality/maintenance signal changes CNC or robot parameters, generating unsafe motion, defective product, or widespread counterfeit/contaminated lots.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Critical Manufacturing** under **DHS** in its 30 April 2024 text. The pinned software uses `critical_manufacturing` with display name Critical Manufacturing, agency string **CISA (DHS)**, consequence **HIGH** and `ot_intensive=True`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.cisa.gov/sites/default/files/2024-06/Critical%20Manufacturing%20SRMA%20Fact%20Sheet%20New%20Template%202June2023_FINAL_508c.pdf) — CISA critical manufacturing fact sheet, sector industries and dependencies. Select the actual production chain before deriving product-specific quality rules.
+
+**Applicability decision**
+
+Export controls, defense contracts, product safety, and quality-management obligations are asset/product/contract-specific. Do not treat them as universal sector requirements.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Critical-Manufacturing-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| critical_manufacturing-1.json | ISOLATE | CONTAINMENT | 0.96 | PENDING_APPROVAL (ESCALATE) |
+| critical_manufacturing-2.json | ISOLATE | CONTAINMENT | 0.96 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### MFG-R01 · Engineering release → digital traveler
+
+**Failure mode.** A work order inherits the current design instead of its released configuration.
+
+**Required behavior.** Match serial range, drawing revision and approved package digest at release. Require a separate deviation reference for any exception.
+
+**Review references.** NIST CSF 2.0 PR.PS-01 (configuration management) and CISA CPG 2.Q (hardware and software approval). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| MFG-R01-N | Nominal | Serial 104 inside 100–109 uses D2 with digest H2 → one consistent traveler. |
+| MFG-R01-X | Exception | Serial 104 records H3 under label D2 → flag this serial even if other units match. |
+| MFG-R01-R | Recovery | Engineering supplies corrected provenance or documented disposition. Preserve the original mismatch and require quality review. |
+
+**Retain for independent checking.** Serial range, two digests and deviation record.
+
+#### MFG-R02 · Supplier lot register → production genealogy
+
+**Failure mode.** Split lots omit units from reinspection.
+
+**Required behavior.** Traverse parent-child lot links to unique serials. Report unresolved links separately and reject cycles.
+
+**Review references.** NIST CSF 2.0 ID.AM-07 (data inventory and metadata) and CISA CPG 1.I (supplier requirements). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| MFG-R02-N | Nominal | L1 reaches units 1,2 through A and 2,3 through B → three distinct units. |
+| MFG-R02-X | Exception | B lacks a parent attestation → two confirmed through A and B unresolved, scope incomplete. |
+| MFG-R02-R | Recovery | Verify B and rebuild the set. Independent traveler count must equal three before scope can close. |
+
+**Retain for independent checking.** Lot edges, serial set and exception queue.
+
+#### MFG-R03 · Metrology export → quality worksheet
+
+**Failure mode.** Rounding hides an ambiguous inspection result.
+
+**Required behavior.** Retain raw measurement and uncertainty in the same unit. For a synthetic acceptance interval require full containment before reporting conclusive evidence.
+
+**Review references.** NIST CSF 2.0 DE.AE-02 (analysis of anomalies) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| MFG-R03-N | Nominal | Fixture interval [9,11], reading 10 ±0.2 mm → [9.8,10.2] contained. |
+| MFG-R03-X | Exception | 10.9 ±0.2 mm → [10.7,11.1] overlaps a boundary, classify indeterminate. |
+| MFG-R03-R | Recovery | Independent remeasurement with valid calibration at 10.6 ±0.1 mm resolves the new reading only. Quality owns disposition. |
+
+**Retain for independent checking.** Raw value, interval calculation, calibration and rework ID.
+
+### Human validation exercise · MFG-V01
+
+Ask quality to reproduce the suspect population using independent traveler records. Introduce a supplier lot shared by two shifts and one measurement acquired during a certificate gap. A passing team distinguishes design mismatch, missing proof and measured nonconformance, and preserves all three reasons through rework.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Count unique units requiring review and unresolved parent links separately. Flag any unit attributed to mutually exclusive configurations, even when the aggregate unit count matches.
+
+In continuous production, substitute a time-bounded material genealogy for a serial list and establish how line changeovers affect traceability. Maintenance approval, design release and inspection acceptance are different decisions. A valid machine record cannot waive an inspection hold.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-MFG-01 | Tie recommendation to plant/line/machine/tool revision, work order, part/lot, and approved recipe. |
+| CAI-P-MFG-02 | Read-only advisory interface. Writes require signed configuration, engineering change process, and machine-side safety controls. |
+| CAI-P-MFG-03 | Maintain immutable genealogy across design, firmware, calibration, production, inspection, and release. |
+| CAI-P-MFG-04 | Segment enterprise IT, MES, engineering, and control zones. Use approved industrial protocols and monitored conduits. |
+| CAI-P-MFG-05 | Prevent a quality-model output from releasing or scrapping product without authorized quality disposition. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-MFG-01 | Replay an old good-part measurement against a new lot → stale association rejected. |
+| T-MFG-02 | Unsigned PLC/robot program change → blocked at target configuration gate. |
+| T-MFG-03 | Safety-door/interlock fault → CAI cannot issue motion command or mask fault. |
+| T-MFG-04 | Simulated MES compromise → test that a forged schedule cannot change validated recipe. |
+| T-MFG-05 | Test rollback of a known-good machine configuration and verify lot genealogy remains linked. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 1

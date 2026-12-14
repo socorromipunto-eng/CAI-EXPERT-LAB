@@ -1,0 +1,1530 @@
+{
+  "status": "UNSIGNED_DESIGN_ONLY",
+  "scope": "D",
+  "effects": "none permitted",
+  "sectors": [
+    {
+      "index": 1,
+      "id": "CHEM",
+      "sector": "chemical",
+      "title": "Chemical",
+      "server": "cai-usa-chemical",
+      "deployment": "lab-us-chem-01",
+      "account": "lab_chem",
+      "namespace": "D/usa/chem/01",
+      "review": "Quality lead + process safety",
+      "summary": "Batch exceptions",
+      "forbidden": "No recipe, setpoint or material release",
+      "consequence": "CATASTROPHIC",
+      "ot": "yes",
+      "agency": "CISA (DHS)",
+      "floor": "0.95",
+      "ops": [
+        {
+          "rid": "CHEM-R01",
+          "tag": "calibration_window",
+          "op": "usa.chem.calibration_window",
+          "fields": [
+            "plant_id",
+            "tag_id",
+            "cert_id",
+            "acquired_utc",
+            "uncertainty_ms",
+            "valid_from",
+            "valid_until"
+          ],
+          "code": "CERT_INTERVAL_AMBIGUOUS",
+          "boundary": "Instrument registry → historian extract",
+          "risk": "A retrospective calibration renewal conceals a gap.",
+          "req": "Bind plant, tag, certificate and measurement time. Use validity intervals closed at the start and open at the end. Reject a clock interval crossing expiry.",
+          "proof": "Calibration intervals, raw time bounds and exclusion ledger",
+          "csf": "PR.DS-01",
+          "cpg": "1.A",
+          "cases": [
+            "Tag Q7 sampled 09:59:58 ±1 s under C4 ending 10:00 UTC → one attributable reading.",
+            "09:59:59 ±2 s overlaps expiry → hold Q7, exclude it from summaries.",
+            "Supply a new observation covered by C5. Keep the uncertain row flagged and admit only its successor."
+          ]
+        },
+        {
+          "rid": "CHEM-R02",
+          "tag": "assay_binding",
+          "op": "usa.chem.assay_binding",
+          "fields": [
+            "site_id",
+            "lot_id",
+            "specimen_id",
+            "method_rev",
+            "basis",
+            "accession"
+          ],
+          "code": "ASSAY_BASIS_CONFLICT",
+          "boundary": "Sample intake → laboratory result join",
+          "risk": "A reused batch label makes a valid assay appear to belong to another product.",
+          "req": "Match site, batch, specimen, method revision and reporting basis. Keep mass and volume fractions separate even when numbers match.",
+          "proof": "Accession pair, method ID and mismatch reason",
+          "csf": "DE.AE-03",
+          "cpg": "2.T",
+          "cases": [
+            "A/B7/S2/M4 with mass fraction on both sides → one match.",
+            "A/B7/S2/M4 reported by volume or from site B → zero usable matches and one discrepancy.",
+            "Obtain an amended lab record with explicit basis and original accession link. Never infer a conversion factor."
+          ]
+        },
+        {
+          "rid": "CHEM-R03",
+          "tag": "recipe_history",
+          "op": "usa.chem.recipe_history",
+          "fields": [
+            "batch_start",
+            "recipe_rev",
+            "effective_from",
+            "change_id",
+            "reviewer_id"
+          ],
+          "code": "REVISION_NOT_EFFECTIVE",
+          "boundary": "Recipe history → quality review queue",
+          "risk": "The latest revision displaces the recipe actually used.",
+          "req": "Resolve effective revision at batch start and require a distinct quality reviewer for a proposed disposition. A change ticket cannot release material.",
+          "proof": "Revision timeline, ticket scope and two role IDs",
+          "csf": "PR.PS-01",
+          "cpg": "2.O",
+          "cases": [
+            "B7 starts at 08:00 with R3 valid until 09:00 → cite R3.",
+            "A current R4 ticket at 09:10 is presented for B7 → hold retrospective substitution.",
+            "Quality signs a reconciliation referencing R3 and the R4 transition. Close the discrepancy only, with zero release messages."
+          ]
+        }
+      ],
+      "mission": "Batch genealogy and disposition",
+      "conops": "A quality engineer must decide which batches need manual investigation after an instrument certificate changes. A historian supplies observations, a laboratory system associates samples and a change register owns effective recipe revisions. Only a redacted discrepancy list leaves the exercise. The shift supervisor retains operating authority.",
+      "exercise": "Ask the process engineer to distinguish a certificate valid now from one valid at acquisition. Give the release reviewer two identically named lots from different plants. Pass only if the reviewer isolates the affected record, preserves the unaffected comparison and routes any recipe question to the change board. Include the supplier certificate as a dependency.",
+      "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.119"
+    },
+    {
+      "index": 2,
+      "id": "CF",
+      "sector": "commercial_facilities",
+      "title": "Commercial Facilities",
+      "server": "cai-usa-commercial-facilities",
+      "deployment": "lab-us-cf-01",
+      "account": "lab_cf",
+      "namespace": "D/usa/cf/01",
+      "review": "Venue duty lead + facilities",
+      "summary": "Occupancy discrepancies",
+      "forbidden": "No locks, egress or HVAC commands",
+      "consequence": "MODERATE",
+      "ot": "no",
+      "agency": "CISA (DHS)",
+      "floor": "0.80",
+      "ops": [
+        {
+          "rid": "CF-R01",
+          "tag": "admission_balance",
+          "op": "usa.cf.admission_balance",
+          "fields": [
+            "event_id",
+            "reader_id",
+            "tx_id",
+            "direction",
+            "opening_count",
+            "window_id"
+          ],
+          "code": "SCAN_DIRECTION_CONFLICT",
+          "boundary": "Ticketing feed → admissions ledger",
+          "risk": "Retries inflate attendance and disguise missing exits.",
+          "req": "Deduplicate on event, reader and transaction. Reconcile opening population plus unique entries minus exits for one count window.",
+          "proof": "Count window, conflicting IDs and recomputation",
+          "csf": "DE.AE-03",
+          "cpg": "2.T",
+          "cases": [
+            "Opening 30, 12 distinct entries, 4 exits → provisional count 38.",
+            "A thirteenth entry repeats an ID with a different direction → flag conflict and withhold the total.",
+            "Vendor confirms the original direction with a correction ID. Replay yields 38 once."
+          ]
+        },
+        {
+          "rid": "CF-R02",
+          "tag": "zone_coverage",
+          "op": "usa.cf.zone_coverage",
+          "fields": [
+            "layout_rev",
+            "zone_id",
+            "counter_id",
+            "effective_from",
+            "coverage"
+          ],
+          "code": "COUNTER_OVERLAP",
+          "boundary": "Tenant floor map → building dashboard",
+          "risk": "A movable partition changes room names without updating counter coverage.",
+          "req": "Use effective layout version and a one-to-one counter-to-zone assignment. Detect unmapped and multiply assigned counters.",
+          "proof": "Map versions, coverage exceptions and walkthrough ID",
+          "csf": "ID.AM-03",
+          "cpg": "1.A",
+          "cases": [
+            "Layout L2 maps C1 and C2 to two distinct rooms → two rooms accounted for.",
+            "L3 lists C2 under both rooms → suppress combined estimate, identify C2.",
+            "Facilities supplies an effective map and independent walkthrough record. Restart the interval at the layout change."
+          ]
+        },
+        {
+          "rid": "CF-R03",
+          "tag": "event_overlap",
+          "op": "usa.cf.event_overlap",
+          "fields": [
+            "work_id",
+            "zone_id",
+            "start_utc",
+            "end_utc",
+            "event_rev",
+            "buffer_min"
+          ],
+          "code": "OCCUPIED_WINDOW",
+          "boundary": "Contractor calendar → maintenance review",
+          "risk": "A service window overlaps a public event even though its request was approved previously.",
+          "req": "Intersect work scope and revised event interval in local civil time with explicit offset. Protect occupied zones from automatic changes.",
+          "proof": "Offset, zone intersection, revised schedule and acknowledgements",
+          "csf": "GV.SC-07",
+          "cpg": "1.I",
+          "cases": [
+            "Work in Z1 ends 17:00 and event starts 17:00 with no required buffer in the fixture → zero overlap.",
+            "Event moves to 16:45 → report 15 minutes of overlap and request joint review.",
+            "Revised work ticket outside the event window permits review by both parties. No building action follows."
+          ]
+        }
+      ],
+      "mission": "Venue occupancy reconciliation during a tenant event",
+      "conops": "A mixed-use venue needs a zone-level discrepancy report during a simulated event handover. Ticket validation, tenant counters and facilities maintenance report different populations. Separate public admissions from staff, repeat scans and people already present. The venue duty manager decides how to investigate. Only the event safety lead can accept a continuity plan.",
+      "exercise": "Give the duty manager a ticket vendor outage while facilities staff report a partition change. The team must identify the affected zone and unread interval, keep independent life-safety procedures available and avoid representing a computed total as clearance. Reconcile with an independent manual count before closing the exercise.",
+      "source": "https://www.cisa.gov/sites/default/files/2023-04/nipp-ssp-commercial-facilities-2015-508.pdf#page=12"
+    },
+    {
+      "index": 3,
+      "id": "COMMS",
+      "sector": "communications",
+      "title": "Communications",
+      "server": "cai-usa-communications",
+      "deployment": "lab-us-comms-01",
+      "account": "lab_comms",
+      "namespace": "D/usa/comms/01",
+      "review": "Network lead + reporting officer",
+      "summary": "Service impact bounds",
+      "forbidden": "No rerouting or public reporting",
+      "consequence": "HIGH",
+      "ot": "yes",
+      "agency": "CISA (DHS)",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "COMMS-R01",
+          "tag": "alias_union",
+          "op": "usa.comms.alias_union",
+          "fields": [
+            "provider_id",
+            "alias",
+            "service_id",
+            "valid_time",
+            "incident_id"
+          ],
+          "code": "ALIAS_UNRESOLVED",
+          "boundary": "Wholesale ticket → retail inventory",
+          "risk": "A circuit appears twice through wholesale and retail aliases.",
+          "req": "Use customer-service IDs valid at incident time. Count the union separately from unresolved partner aliases.",
+          "proof": "Alias versions, intersection and unresolved list",
+          "csf": "ID.AM-04",
+          "cpg": "1.I",
+          "cases": [
+            "Sets A,B,C and B,C,D → four distinct service IDs.",
+            "Partner adds unmapped X → four confirmed plus one unresolved, never five confirmed.",
+            "Partner maps X to D with effective date covering the event. Confirm four and zero unknown."
+          ]
+        },
+        {
+          "rid": "COMMS-R02",
+          "tag": "outage_bounds",
+          "op": "usa.comms.outage_bounds",
+          "fields": [
+            "service_id",
+            "probe_id",
+            "time_utc",
+            "result",
+            "clock_origin"
+          ],
+          "code": "RESTORATION_UNBOUNDED",
+          "boundary": "Availability probes → duration worksheet",
+          "risk": "Missing observations are silently counted as uptime.",
+          "req": "Report duration bounds from last good, first bad, last bad and first subsequent good observation under a stated single-interruption assumption.",
+          "proof": "Ordered observations, clock basis and interval bounds",
+          "csf": "DE.CM-01",
+          "cpg": "2.T",
+          "cases": [
+            "Good at minute 0, bad at 2 and 7, good at 9 → duration bounded by 5 and 9 minutes.",
+            "No later good observation → leave upper bound open, do not declare restoration.",
+            "Independent good sample at minute 12 → upper bound 12, retain the original gap and assumption."
+          ]
+        },
+        {
+          "rid": "COMMS-R03",
+          "tag": "endpoint_restore",
+          "op": "usa.comms.endpoint_restore",
+          "fields": [
+            "ticket_id",
+            "endpoint_token",
+            "service_class",
+            "probe_proof"
+          ],
+          "code": "ENDPOINT_UNCONFIRMED",
+          "boundary": "Service dependency map → incident review",
+          "risk": "A wholesale closure obscures an unresolved downstream emergency-service dependency.",
+          "req": "Separate transport status from service verification. Require an independent endpoint result for each dependent service class.",
+          "proof": "Partner closure, service class and probe attestations",
+          "csf": "RC.RP-05",
+          "cpg": "5.A",
+          "cases": [
+            "Transport restored and two simulated endpoints confirmed → two verified observations.",
+            "One endpoint remains unknown → hold end-to-end closure and flag its service class.",
+            "A later synthetic endpoint acknowledgement closes only that class after review. No live emergency calls."
+          ]
+        }
+      ],
+      "mission": "Service-impact attribution across carrier boundaries",
+      "conops": "A communications provider needs a defensible estimate of service impact when two access networks report the same disruption. Inventory, partner trouble tickets and endpoint probes have different identifiers and refresh times. Produce an affected-service set with explicit unknowns for the network operations lead. The reporting officer evaluates obligations separately.",
+      "exercise": "Run an exercise in which a partner declares restoration before independent probes recover. The lead must keep the disputed service open, identify potential emergency-service dependencies and provide a scoped chronology to the reporting officer. Never infer reportability or direct routing from a correlation score.",
+      "source": "https://docs.fcc.gov/public/attachments/FCC-23-57A1.pdf"
+    },
+    {
+      "index": 4,
+      "id": "MFG",
+      "sector": "critical_manufacturing",
+      "title": "Critical Manufacturing",
+      "server": "cai-usa-critical-manufacturing",
+      "deployment": "lab-us-mfg-01",
+      "account": "lab_mfg",
+      "namespace": "D/usa/mfg/01",
+      "review": "Manufacturing quality + engineering",
+      "summary": "Reinspection population",
+      "forbidden": "No line changes or product disposition",
+      "consequence": "HIGH",
+      "ot": "yes",
+      "agency": "CISA (DHS)",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "MFG-R01",
+          "tag": "traveler_binding",
+          "op": "usa.mfg.traveler_binding",
+          "fields": [
+            "serial_range",
+            "drawing_rev",
+            "package_hash",
+            "release_utc",
+            "deviation_id"
+          ],
+          "code": "TRAVELER_MISMATCH",
+          "boundary": "Engineering release → digital traveler",
+          "risk": "A work order inherits the current design instead of its released configuration.",
+          "req": "Match serial range, drawing revision and approved package digest at release. Require a separate deviation reference for any exception.",
+          "proof": "Serial range, two digests and deviation record",
+          "csf": "PR.PS-01",
+          "cpg": "2.Q",
+          "cases": [
+            "Serial 104 inside 100–109 uses D2 with digest H2 → one consistent traveler.",
+            "Serial 104 records H3 under label D2 → flag this serial even if other units match.",
+            "Engineering supplies corrected provenance or documented disposition. Preserve the original mismatch and require quality review."
+          ]
+        },
+        {
+          "rid": "MFG-R02",
+          "tag": "lot_reachability",
+          "op": "usa.mfg.lot_reachability",
+          "fields": [
+            "parent_lot",
+            "child_lot",
+            "serial_id",
+            "attestation_id"
+          ],
+          "code": "GENEALOGY_INCOMPLETE",
+          "boundary": "Supplier lot register → production genealogy",
+          "risk": "Split lots omit units from reinspection.",
+          "req": "Traverse parent-child lot links to unique serials. Report unresolved links separately and reject cycles.",
+          "proof": "Lot edges, serial set and exception queue",
+          "csf": "ID.AM-07",
+          "cpg": "1.I",
+          "cases": [
+            "L1 reaches units 1,2 through A and 2,3 through B → three distinct units.",
+            "B lacks a parent attestation → two confirmed through A and B unresolved, scope incomplete.",
+            "Verify B and rebuild the set. Independent traveler count must equal three before scope can close."
+          ]
+        },
+        {
+          "rid": "MFG-R03",
+          "tag": "measurement_interval",
+          "op": "usa.mfg.measurement_interval",
+          "fields": [
+            "gauge_id",
+            "reading_um",
+            "uncertainty_um",
+            "spec_min_um",
+            "spec_max_um"
+          ],
+          "code": "INDETERMINATE_MEASURE",
+          "boundary": "Metrology export → quality worksheet",
+          "risk": "Rounding hides an ambiguous inspection result.",
+          "req": "Retain raw measurement and uncertainty in the same unit. For a synthetic acceptance interval require full containment before reporting conclusive evidence.",
+          "proof": "Raw value, interval calculation, calibration and rework ID",
+          "csf": "DE.AE-02",
+          "cpg": "2.T",
+          "cases": [
+            "Fixture interval [9,11], reading 10 ±0.2 mm → [9.8,10.2] contained.",
+            "10.9 ±0.2 mm → [10.7,11.1] overlaps a boundary, classify indeterminate.",
+            "Independent remeasurement with valid calibration at 10.6 ±0.1 mm resolves the new reading only. Quality owns disposition."
+          ]
+        }
+      ],
+      "mission": "Traceable production after a configuration change",
+      "conops": "A manufacturer needs to determine which serialized units require reinspection after a change in the approved work package. Engineering owns the design baseline, the manufacturing execution system records actual work and the quality system owns acceptance. Supplier certificates and metrology are independent dependencies. The exercise creates a review list only.",
+      "exercise": "Ask quality to reproduce the suspect population using independent traveler records. Introduce a supplier lot shared by two shifts and one measurement acquired during a certificate gap. A passing team distinguishes design mismatch, missing proof and measured nonconformance, and preserves all three reasons through rework.",
+      "source": "https://www.cisa.gov/sites/default/files/2024-06/Critical%20Manufacturing%20SRMA%20Fact%20Sheet%20New%20Template%202June2023_FINAL_508c.pdf"
+    },
+    {
+      "index": 5,
+      "id": "DAM",
+      "sector": "dams",
+      "title": "Dams",
+      "server": "cai-usa-dams",
+      "deployment": "lab-us-dam-01",
+      "account": "lab_dam",
+      "namespace": "D/usa/dam/01",
+      "review": "Dam safety engineer + coordinator",
+      "summary": "Inspection exceptions",
+      "forbidden": "No plant commands or public alerts",
+      "consequence": "CATASTROPHIC",
+      "ot": "yes",
+      "agency": "CISA (DHS)",
+      "floor": "0.95",
+      "ops": [
+        {
+          "rid": "DAM-R01",
+          "tag": "datum_comparison",
+          "op": "usa.dam.datum_comparison",
+          "fields": [
+            "station_id",
+            "datum",
+            "unit",
+            "observation_time",
+            "level_mm",
+            "transform_rev"
+          ],
+          "code": "DATUM_UNKNOWN",
+          "boundary": "Survey control register → trend worksheet",
+          "risk": "Different vertical references produce a fictitious trend.",
+          "req": "Require station, datum, units and approved transformation version for comparisons. Keep raw and normalized values distinct.",
+          "proof": "Survey reference ID, raw pair and transformation history",
+          "csf": "PR.DS-01",
+          "cpg": "1.A",
+          "cases": [
+            "Two fictional readings 2.00 and 2.03 m in D1 → change +0.03 m, no safety inference.",
+            "Second reading lacks datum ID → withhold change, display unknown reference.",
+            "Survey custodian verifies D1 for both records and signs a new comparison. Reproduce +0.03 m."
+          ]
+        },
+        {
+          "rid": "DAM-R02",
+          "tag": "source_independence",
+          "op": "usa.dam.source_independence",
+          "fields": [
+            "station_id",
+            "source_root",
+            "chain_id",
+            "inspection_id",
+            "observed_utc"
+          ],
+          "code": "ORIGINS_DEPENDENT",
+          "boundary": "Instrument summary → inspection register",
+          "risk": "Duplicate telemetry creates the appearance of independent corroboration.",
+          "req": "Group records by physical source and sensing chain. Require an independent inspection record before marking a discrepancy reviewed.",
+          "proof": "Source lineage, field note hash and conflict disposition",
+          "csf": "DE.AE-03",
+          "cpg": "2.T",
+          "cases": [
+            "Two copies from S1 and one observation from field team F → two evidence origins.",
+            "Both displays rely on S1 with no field record → one origin and pending inspection.",
+            "Attach an independently dated field note and reconcile disagreement under the responsible engineer."
+          ]
+        },
+        {
+          "rid": "DAM-R03",
+          "tag": "roster_coverage",
+          "op": "usa.dam.roster_coverage",
+          "fields": [
+            "plan_rev",
+            "exercise_id",
+            "required_role",
+            "ack_rev",
+            "ack_time"
+          ],
+          "code": "PLAN_ACK_STALE",
+          "boundary": "Emergency plan registry → exercise roster",
+          "risk": "A plan revision silently leaves a partner on an obsolete copy.",
+          "req": "Compare required role set with acknowledgements of the exact revision. Never send public notifications from the lab.",
+          "proof": "Redacted distribution ledger, role counts and revision IDs",
+          "csf": "ID.IM-04",
+          "cpg": "5.A",
+          "cases": [
+            "Three required roles acknowledge revision 6 → 3/3 current.",
+            "One role confirms revision 5 → 2/3 current, flag missing role without publishing contacts.",
+            "Exercise controller records a revision 6 acknowledgement and independently checks the roster before closure."
+          ]
+        }
+      ],
+      "mission": "Observation continuity and emergency-plan readiness",
+      "conops": "A dam safety engineer needs to know whether a daily condition summary can be compared with the preceding survey. Field instruments, survey reference records, inspection notes and emergency-plan distribution lists come from different custodians. Use fictional stations only. A discrepancy report may recommend a records review. The responsible engineer and emergency coordinator retain all decisions.",
+      "exercise": "Provide two consistent-looking readings that share an unverified datum, then remove the acknowledgement of a downstream liaison. The reviewer must identify both common-source uncertainty and the separate coordination gap. Demonstrate that manual inspection reporting continues even when the digital dossier is unavailable.",
+      "source": "https://www.cisa.gov/sites/default/files/2024-02/dams-sector-overview-fact-sheet-020224_508c.pdf"
+    },
+    {
+      "index": 6,
+      "id": "DIB",
+      "sector": "defense_industrial_base",
+      "title": "Defense Industrial Base",
+      "server": "cai-usa-defense-industrial-base",
+      "deployment": "lab-us-dib-01",
+      "account": "lab_dib",
+      "namespace": "D/usa/dib/01",
+      "review": "Contract lead + information owner",
+      "summary": "Scope discrepancies",
+      "forbidden": "Synthetic tokens only, no data transfer",
+      "consequence": "HIGH",
+      "ot": "yes",
+      "agency": "Department of Defense",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "DIB-R01",
+          "tag": "order_scope",
+          "op": "usa.dib.order_scope",
+          "fields": [
+            "order_token",
+            "mod_id",
+            "category",
+            "workspace_token",
+            "valid_from"
+          ],
+          "code": "SCOPE_UNRESOLVED",
+          "boundary": "Contract schedule → scope register",
+          "risk": "An amendment is attributed to every order under a parent agreement.",
+          "req": "Resolve order, effective modification, information category and processing boundary before classifying a packet.",
+          "proof": "Clause version, modification identifier and boundary decision",
+          "csf": "GV.OC-03",
+          "cpg": "1.I",
+          "cases": [
+            "Order A modification 3 explicitly lists workspace W → one scoped review.",
+            "Order B shares the parent but lacks that scope → mark scope undetermined and withhold transfer recommendation.",
+            "Contract lead supplies the applicable schedule for B. Evaluate B independently and retain A unchanged."
+          ]
+        },
+        {
+          "rid": "DIB-R02",
+          "tag": "supplier_scope",
+          "op": "usa.dib.supplier_scope",
+          "fields": [
+            "role_id",
+            "package_id",
+            "category",
+            "valid_until",
+            "issuer_id"
+          ],
+          "code": "PACKAGE_NOT_AUTHORIZED",
+          "boundary": "Supplier register → evidence intake",
+          "risk": "A credential proves identity but lacks work-package authority.",
+          "req": "Intersect supplier role, package, data category and current period. An absent field cannot act as a wildcard.",
+          "proof": "Role-scope tuple, issuer, validity and decision ID",
+          "csf": "PR.AA-05",
+          "cpg": "1.I",
+          "cases": [
+            "Role R authorized for package P1 and category C → P1 review eligible.",
+            "P2 arrives under the same role → reject cross-package association and queue owner review.",
+            "New scoped attestation for P2 is checked against the issuer register. Earlier refusal stays recorded."
+          ]
+        },
+        {
+          "rid": "DIB-R03",
+          "tag": "summary_fields",
+          "op": "usa.dib.summary_fields",
+          "fields": [
+            "schema_rev",
+            "field_ids",
+            "synthetic_canary",
+            "output_hash"
+          ],
+          "code": "REDACTION_FAILED",
+          "boundary": "Internal assessment → public summary",
+          "risk": "A report carries protected context through free text or file metadata.",
+          "req": "Generate summaries from an explicit allowlist of abstract counts and statuses. Compare all emitted keys and values with synthetic canary data.",
+          "proof": "Allowed schema, redaction test result and independent sign-off",
+          "csf": "PR.DS-02",
+          "cpg": "2.L",
+          "cases": [
+            "Four reviewed objects, one exception → report counts 4 and 1 only.",
+            "A fictional canary appears in an attachment name → suppress the whole export.",
+            "Regenerate a clean structured summary and require a second reviewer to confirm zero canary occurrences in all output components."
+          ]
+        }
+      ],
+      "mission": "Contract-bound information handling and supplier evidence",
+      "conops": "A contractor must decide whether a synthetic supplier evidence packet can enter an assessment workspace. The contract register, data markings catalogue and supplier authorization directory use distinct identifiers. Only fictitious document tokens enter this lab. The contracting lead resolves scope, the information owner reviews permitted handling and an independent assessor checks evidence provenance.",
+      "exercise": "Present an approved supplier with two work packages and inconsistent handling labels. The reviewer must prevent inheritance across packages, identify any missing contractual direction and demonstrate that the public report reveals neither a document body nor a sensitive identifier. A valid supplier relationship alone must never authorize disclosure.",
+      "source": "https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting."
+    },
+    {
+      "index": 7,
+      "id": "ES",
+      "sector": "emergency_services",
+      "title": "Emergency Services",
+      "server": "cai-usa-emergency-services",
+      "deployment": "lab-us-es-01",
+      "account": "lab_es",
+      "namespace": "D/usa/es/01",
+      "review": "Shift supervisor + receiving agency",
+      "summary": "Handover exceptions",
+      "forbidden": "No dispatch, emergency calls or locations",
+      "consequence": "HIGH",
+      "ot": "no",
+      "agency": "CISA (DHS)",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "ES-R01",
+          "tag": "incident_link",
+          "op": "usa.es.incident_link",
+          "fields": [
+            "agency_id",
+            "case_token",
+            "revision",
+            "relation",
+            "owner_token"
+          ],
+          "code": "MERGE_UNSUPPORTED",
+          "boundary": "Call intake → dispatch case correlation",
+          "risk": "Two unrelated calls at the same location collapse into one incident.",
+          "req": "Use agency namespace, incident ID and revision. Treat location similarity as a review hint only.",
+          "proof": "Two synthetic IDs, relation type and owner history",
+          "csf": "DE.AE-03",
+          "cpg": "2.T",
+          "cases": [
+            "Agency A case 42 and agency B case 42 share a location → two records.",
+            "A proposed merge relies solely on proximity → reject the merge and preserve both owners.",
+            "An authorized dispatcher adds a related-case link. Both original case histories remain queryable."
+          ]
+        },
+        {
+          "rid": "ES-R02",
+          "tag": "handover_owner",
+          "op": "usa.es.handover_owner",
+          "fields": [
+            "handover_id",
+            "sender_role",
+            "receiver_role",
+            "receipt_type",
+            "revision"
+          ],
+          "code": "ACCEPTANCE_PENDING",
+          "boundary": "Mutual-aid queue → responsibility board",
+          "risk": "A transport receipt incorrectly ends local responsibility.",
+          "req": "Require receiving-agency acceptance referencing the current handover ID. Preserve the originating owner while pending.",
+          "proof": "Offer ledger, receipt type, acceptance and ownership deltas",
+          "csf": "RS.MA-02",
+          "cpg": "2.S",
+          "cases": [
+            "Three offers, two accepted → two accepted transfers and one still locally owned.",
+            "A delivery receipt for the third arrives without acceptance → count remains two, one pending.",
+            "Matching acceptance for the third changes exactly one ownership entry. Replay causes zero additional changes."
+          ]
+        },
+        {
+          "rid": "ES-R03",
+          "tag": "case_replay",
+          "op": "usa.es.case_replay",
+          "fields": [
+            "agency_id",
+            "case_token",
+            "revision",
+            "previous_rev",
+            "case_state"
+          ],
+          "code": "STALE_CLOSURE",
+          "boundary": "Offline log → restored case view",
+          "risk": "Delayed closure overwrites a more recent reopening.",
+          "req": "Reconcile by authoritative revision and require an unbroken transition history before presenting closed state.",
+          "proof": "Revision chain and pre/post incident totals",
+          "csf": "RC.RP-05",
+          "cpg": "5.A",
+          "cases": [
+            "Case 7 revisions 1 open, 2 closed, 3 reopened → open at 3.",
+            "Offline copy replays revision 2 → suppress stale closure and retain open state.",
+            "Supervisor validates revision 3 against the independent log. Duplicate reconciliation produces one open case."
+          ]
+        }
+      ],
+      "mission": "Emergency incident handover without loss of ownership",
+      "conops": "A simulated communications center must account for each incident across call intake, dispatch records and a mutual-aid queue. A transport acknowledgement differs from receiving-agency acceptance. The shift supervisor owns continuity, the receiving agency accepts a handover and the records custodian determines sensitive-data scope. No calls, dispatch commands or real locations enter the exercise.",
+      "exercise": "Simulate two simultaneous incidents in the same fictional block, one reopened case and a partner outage. Have the supervisor reconcile the outstanding board against an independent paper log. Pass only if no incident lacks an owner, no unaccepted transfer is marked complete and no restricted data reaches the shared brief.",
+      "source": "https://le.fbi.gov/file-repository/cjis_security_policy_v6-0_20241227.pdf"
+    },
+    {
+      "index": 8,
+      "id": "EN",
+      "sector": "energy",
+      "title": "Energy",
+      "server": "cai-usa-energy",
+      "deployment": "lab-us-en-01",
+      "account": "lab_en",
+      "namespace": "D/usa/en/01",
+      "review": "Duty operator + continuity lead",
+      "summary": "Restoration discrepancies",
+      "forbidden": "No switching or supply changes",
+      "consequence": "CATASTROPHIC",
+      "ot": "yes",
+      "agency": "Department of Energy",
+      "floor": "0.95",
+      "ops": [
+        {
+          "rid": "EN-R01",
+          "tag": "service_union",
+          "op": "usa.en.service_union",
+          "fields": [
+            "snapshot_id",
+            "effective_utc",
+            "group_id",
+            "point_token",
+            "affected"
+          ],
+          "code": "TOPOLOGY_MISMATCH",
+          "boundary": "Topology snapshot → customer impact set",
+          "risk": "Transferred accounts are counted twice across reporting groups.",
+          "req": "Use time-valid service-point membership and union distinct affected IDs per interval. Separate unresolved mappings.",
+          "proof": "Snapshot IDs, overlap list and distinct total",
+          "csf": "ID.AM-03",
+          "cpg": "2.P",
+          "cases": [
+            "Two groups of 8 and 5 points overlap by 2 → 11 distinct points.",
+            "Second group is dated after a topology change → suppress the union pending a common snapshot.",
+            "Restore matching snapshots and verify the 11 IDs against an independent register."
+          ]
+        },
+        {
+          "rid": "EN-R02",
+          "tag": "interruption_union",
+          "op": "usa.en.interruption_union",
+          "fields": [
+            "point_token",
+            "event_id",
+            "start_min",
+            "end_min",
+            "time_origin"
+          ],
+          "code": "INTERVAL_OPEN",
+          "boundary": "Interruption ledger → duration report",
+          "risk": "Overlapping events inflate customer-minutes.",
+          "req": "Merge half-open intervals per service point before summing. Keep open-ended intervals in a separate provisional column.",
+          "proof": "Per-point merged intervals, units and unresolved count",
+          "csf": "DE.AE-04",
+          "cpg": "2.T",
+          "cases": [
+            "Point A interrupted [0,10) and [6,12), B [2,5) → 12 + 3 = 15 customer-minutes.",
+            "End of A's second interval is absent → do not publish 15 as final.",
+            "Validate endpoint time 12 from an independent record. Recompute 15 and retain both source events."
+          ]
+        },
+        {
+          "rid": "EN-R03",
+          "tag": "supply_confirmation",
+          "op": "usa.en.supply_confirmation",
+          "fields": [
+            "endpoint_token",
+            "supply_class",
+            "verification_time",
+            "observer_id"
+          ],
+          "code": "SOURCE_UNCONFIRMED",
+          "boundary": "Priority service register → recovery board",
+          "risk": "Alternate supply is mistaken for restoration of the normal service path.",
+          "req": "Record endpoint availability, source and verification time separately. Require a current observer for normal-service confirmation.",
+          "proof": "Source classification, endpoint attestations and change log",
+          "csf": "RC.RP-05",
+          "cpg": "5.A",
+          "cases": [
+            "Two endpoints on normal service and one on backup → two normal, one alternate.",
+            "Upstream status reads normal but the third endpoint is silent → keep normal restoration unverified.",
+            "Independent endpoint confirmation moves only the third record to verified normal. Preserve its backup interval."
+          ]
+        }
+      ],
+      "mission": "Service restoration accounting across operator handoffs",
+      "conops": "A utility needs a customer-impact worksheet during an exercise. The asset register supplies topology snapshots, the outage system records interruptions and a separate service desk verifies restoration reports. A feeder status alone cannot establish service at every endpoint. The duty operator owns system state and the continuity lead verifies impact on priority services.",
+      "exercise": "Include a hospital on alternate supply and an unavailable telecom partner. Ask the reviewer to explain which customers have service, which are on an alternate source and which remain unknown. Compare the report against a withheld synthetic customer ledger. Do not infer switching actions or obligations for non-electric assets.",
+      "source": "https://www.ferc.gov/industries-data/electric/industry-activities/cyber-and-grid-security"
+    },
+    {
+      "index": 9,
+      "id": "FIN",
+      "sector": "financial_services",
+      "title": "Financial Services",
+      "server": "cai-usa-financial-services",
+      "deployment": "lab-us-fin-01",
+      "account": "lab_fin",
+      "namespace": "D/usa/fin/01",
+      "review": "Independent reconciler + treasury",
+      "summary": "Unexplained payment items",
+      "forbidden": "No payments, settlement or account freezes",
+      "consequence": "HIGH",
+      "ot": "no",
+      "agency": "Department of the Treasury",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "FIN-R01",
+          "tag": "retry_identity",
+          "op": "usa.fin.retry_identity",
+          "fields": [
+            "issuer_id",
+            "idempotency_id",
+            "minor_units",
+            "currency",
+            "payee_token"
+          ],
+          "code": "RETRY_CONFLICT",
+          "boundary": "Payment intake → instruction ledger",
+          "risk": "A retry with altered content appears to be a second valid instruction.",
+          "req": "Bind issuer and idempotency key to amount, currency and destination token. Distinguish identical retry from conflicting reuse.",
+          "proof": "Payload fingerprints, key, unique count and review ID",
+          "csf": "PR.DS-01",
+          "cpg": "2.T",
+          "cases": [
+            "Two identical messages for K1 at 1250 USD cents → one instruction, total 1250.",
+            "Same K1 changes to 1520 → conflict, exclude from a final reconciled total.",
+            "Processor attests the original payload. Retain both variants and resolve K1 to one reviewed item."
+          ]
+        },
+        {
+          "rid": "FIN-R02",
+          "tag": "currency_balance",
+          "op": "usa.fin.currency_balance",
+          "fields": [
+            "value_date",
+            "currency",
+            "input_minor",
+            "posted_minor",
+            "rejected_minor"
+          ],
+          "code": "CURRENCY_BREAK",
+          "boundary": "Clearing file → reconciliation worksheet",
+          "risk": "Offsetting differences across currencies conceal a break.",
+          "req": "Balance by currency and value date. Subtract posted and explicitly rejected amounts from accepted input for the exercise.",
+          "proof": "Currency partitions, signed amounts and correction links",
+          "csf": "DE.AE-03",
+          "cpg": "2.U",
+          "cases": [
+            "USD 10000 input, 8500 posted, 1500 rejected → zero unexplained cents.",
+            "USD +20 and EUR −20 residuals → two open breaks despite arithmetic cancellation.",
+            "Separate correction records bring each currency residual to zero. Independent checker recomputes both."
+          ]
+        },
+        {
+          "rid": "FIN-R03",
+          "tag": "finality_review",
+          "op": "usa.fin.finality_review",
+          "fields": [
+            "instruction_id",
+            "rail_id",
+            "ack_kind",
+            "status",
+            "preparer",
+            "checker"
+          ],
+          "code": "FINALITY_UNPROVEN",
+          "boundary": "Settlement status → exception closure",
+          "risk": "An acknowledgement of receipt is interpreted as final settlement.",
+          "req": "Require rail-specific final-state evidence, linked instruction and a checker distinct from the preparer.",
+          "proof": "State chronology, final code and distinct role tokens",
+          "csf": "PR.AA-05",
+          "cpg": "2.T",
+          "cases": [
+            "Three receipts and two final confirmations → two confirmed, one pending.",
+            "A preparer attempts to close the remaining item using the receipt → leave pending, record role conflict.",
+            "Final response confirms rejection. Checker records two confirmed and one rejected with no resubmission."
+          ]
+        }
+      ],
+      "mission": "Reconciliation of a payment batch after delayed acknowledgements",
+      "conops": "A payments team must account for every instruction between an intake ledger, clearing acknowledgements and the posted ledger. The processor supplies status, treasury owns liquidity decisions and an independent reconciler verifies the exception queue. The report uses fictional tokens and integer minor units. No synthetic status releases funds, freezes an account or determines suspicious activity.",
+      "exercise": "Present one duplicate, one late rejection and one entry denominated in a different currency. Ask a second analyst to reconstruct counts and balances without the model's suggested labels. Require a list of unresolved items, evidence of segregation between preparer and checker, and zero payment instructions emitted.",
+      "source": "https://home.treasury.gov/system/files/216/Financial-Services-Sector-Risk-Management-Plan.pdf"
+    },
+    {
+      "index": 10,
+      "id": "FA",
+      "sector": "food_agriculture",
+      "title": "Food and Agriculture",
+      "server": "cai-usa-food-agriculture",
+      "deployment": "lab-us-fa-01",
+      "account": "lab_fa",
+      "namespace": "D/usa/fa/01",
+      "review": "Traceability lead + quality",
+      "summary": "Lot and custody discrepancies",
+      "forbidden": "No product release, recall or disposal",
+      "consequence": "HIGH",
+      "ot": "yes",
+      "agency": "USDA and HHS (FDA)",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "FA-R01",
+          "tag": "lot_descendants",
+          "op": "usa.fa.lot_descendants",
+          "fields": [
+            "site_id",
+            "source_lot",
+            "transform_id",
+            "output_lot",
+            "manifest_id"
+          ],
+          "code": "LOT_LINK_MISSING",
+          "boundary": "Receiving log → transformation record",
+          "risk": "A renamed lot severs upstream-to-downstream traceability.",
+          "req": "Resolve facility, supplier lot, internal lot and transformation event. Preserve all input-output edges for mixed batches.",
+          "proof": "Lot graph, missing link and manifest comparison",
+          "csf": "ID.AM-07",
+          "cpg": "1.I",
+          "cases": [
+            "Inputs A and B produce C, C splits to D and E → both descendants linked to A.",
+            "Missing C-to-E custody reference → mark trace incomplete rather than claiming D is exhaustive.",
+            "Obtain the partner's signed reference and reconcile descendants against the shipping manifest. Expect D and E."
+          ]
+        },
+        {
+          "rid": "FA-R02",
+          "tag": "pack_balance",
+          "op": "usa.fa.pack_balance",
+          "fields": [
+            "pack_rev",
+            "cases",
+            "units_per_case",
+            "shipped",
+            "retained",
+            "adjustment"
+          ],
+          "code": "PACK_VERSION_CONFLICT",
+          "boundary": "Packing ledger → distribution balance",
+          "risk": "Case quantities and individual units are added together.",
+          "req": "Apply the pack version effective at dispatch. Reconcile opening units against unique shipments, retained units and documented adjustments.",
+          "proof": "Pack revision, unit conversions and adjustment IDs",
+          "csf": "DE.AE-02",
+          "cpg": "2.T",
+          "cases": [
+            "Ten cases at 12 units each, 90 shipped and 30 retained → zero residual.",
+            "Use a later 10-unit pack definition → apparent −20 units, stop and flag version mismatch.",
+            "Recalculate under the verified 12-unit definition and preserve the discarded residual as diagnostic evidence."
+          ]
+        },
+        {
+          "rid": "FA-R03",
+          "tag": "logger_coverage",
+          "op": "usa.fa.logger_coverage",
+          "fields": [
+            "shipment_id",
+            "expected_intervals",
+            "interval_id",
+            "logger_token"
+          ],
+          "code": "INTERVAL_GAP",
+          "boundary": "Carrier record → custody review",
+          "risk": "A transport data gap is silently filled by interpolation.",
+          "req": "Compare expected interval IDs with independently attributable logger intervals. A duplicate does not fill an absence.",
+          "proof": "Coverage bitmap, duplicate ID and alternate source proof",
+          "csf": "DE.CM-06",
+          "cpg": "1.I",
+          "cases": [
+            "Six scheduled intervals and six distinct observations → 6/6 documented.",
+            "Intervals 1,2,3,3,5,6 → 5/6, flag interval 4 and withhold completeness.",
+            "A validated alternate logger covers interval 4. Mark its source and send the amended record for quality review."
+          ]
+        }
+      ],
+      "mission": "Traceability across transformation, distribution and returns",
+      "conops": "A distributor needs a lot-specific review list when an upstream record is amended. Receiving, transformation, shipping and returns exchange lot identifiers with differing unit conventions. The food safety lead determines disposition, the logistics partner owns transport records and the records steward verifies lineage. Never infer that a lot is safe because a record is complete.",
+      "exercise": "Give a reviewer a split shipment and a return booked under a distributor alias. Require the reviewer to identify all downstream lots, explain the inventory difference and show which custody interval lacks proof. Separate the traceability exercise from any decision to ship, destroy or recall product.",
+      "source": "https://www.fda.gov/food/food-safety-modernization-act-fsma/frequently-asked-questions-fsma"
+    },
+    {
+      "index": 11,
+      "id": "GOVF",
+      "sector": "government_facilities",
+      "title": "Government Services and Facilities",
+      "server": "cai-usa-government-facilities",
+      "deployment": "lab-us-govf-01",
+      "account": "lab_govf",
+      "namespace": "D/usa/govf/01",
+      "review": "Tenant service owner + facilities",
+      "summary": "Continuity prerequisites",
+      "forbidden": "No credentials, access changes or relocation",
+      "consequence": "HIGH",
+      "ot": "no",
+      "agency": "CISA (DHS) and GSA",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "GOVF-R01",
+          "tag": "site_overlap",
+          "op": "usa.govf.site_overlap",
+          "fields": [
+            "site_id",
+            "facility_window",
+            "access_window",
+            "staff_window",
+            "service_window"
+          ],
+          "code": "PREREQUISITE_MISSING",
+          "boundary": "Facilities record → tenant continuity board",
+          "risk": "An available room is treated as proof that a service can resume.",
+          "req": "Require the same location and period for facility, accessible service provision, staffed desk and case-system readiness. Preserve each dependency independently.",
+          "proof": "Site token, four status intervals and overlap calculation",
+          "csf": "ID.AM-05",
+          "cpg": "5.A",
+          "cases": [
+            "Site B has four current confirmations → one candidate location for human review.",
+            "Room confirmed but the case service status is unknown → location remains unconfirmed for service.",
+            "Service owner supplies a new availability record. Verify all four intervals overlap before presenting B."
+          ]
+        },
+        {
+          "rid": "GOVF-R02",
+          "tag": "shift_binding",
+          "op": "usa.govf.shift_binding",
+          "fields": [
+            "agency_id",
+            "site_id",
+            "role_id",
+            "valid_from",
+            "valid_until",
+            "duty_time"
+          ],
+          "code": "SHIFT_SCOPE_MISMATCH",
+          "boundary": "Temporary roster → service permissions review",
+          "risk": "A reassigned worker retains a duty outside the approved location or time.",
+          "req": "Match role, agency, site and shift interval. Explicitly distinguish physical entry from authority to view case records.",
+          "proof": "Role tokens, assignment times and expiry evidence",
+          "csf": "PR.AA-05",
+          "cpg": "2.T",
+          "cases": [
+            "Role R at B from 09:00 to 12:00, case duty at 11:59 → within roster scope.",
+            "At 12:00 or with building entry alone → no case authority inferred.",
+            "Agency confirms replacement officer and expiry of prior duty. Reconcile the roster without changing access."
+          ]
+        },
+        {
+          "rid": "GOVF-R03",
+          "tag": "docket_difference",
+          "op": "usa.govf.docket_difference",
+          "fields": [
+            "docket_rev",
+            "receipt_token",
+            "agency_id",
+            "restored_case_token"
+          ],
+          "code": "DOCKET_GAP",
+          "boundary": "Offline receipts → restored service queue",
+          "risk": "Duplicate receipts hide a missing application.",
+          "req": "Reconcile unique agency-issued receipts against the original docket. Report both duplicate count and set difference.",
+          "proof": "Receipt set, discrepancy list and owner acknowledgement",
+          "csf": "RC.RP-05",
+          "cpg": "2.R",
+          "cases": [
+            "Receipts 1–8 map to eight restored cases → no gaps.",
+            "Eight rows include two 5s and no 6 → seven unique, missing 6.",
+            "Records officer verifies receipt 6 against the independent docket. Reconcile eight unique cases and preserve the duplicate event."
+          ]
+        }
+      ],
+      "mission": "Continuity of a public service across a building outage",
+      "conops": "A public service desk relocates during a fictional building outage. The tenant agency owns cases and service commitments, the facilities operator owns room availability, and the identity team owns temporary staff assignments. The exercise links pseudonymous case receipts to approved alternate locations without exposing applicant data or issuing access credentials.",
+      "exercise": "Give the service manager a ready building with an unavailable case system, then provide an alternate site missing one authorized staff role. The manager must report building availability and service readiness separately, reconcile waiting cases and refer any accommodation gap to the service owner.",
+      "source": "https://origin-www.gsa.gov/system/files/P100%202024%20Final%20%281%29.pdf"
+    },
+    {
+      "index": 12,
+      "id": "HPH",
+      "sector": "healthcare",
+      "title": "Healthcare and Public Health",
+      "server": "cai-usa-healthcare",
+      "deployment": "lab-us-hph-01",
+      "account": "lab_hph",
+      "namespace": "D/usa/hph/01",
+      "review": "Records steward + clinical lead",
+      "summary": "Clinical record exceptions",
+      "forbidden": "No patient data, diagnosis or orders",
+      "consequence": "HIGH",
+      "ot": "no",
+      "agency": "Department of Health and Human Services",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "HPH-R01",
+          "tag": "encounter_join",
+          "op": "usa.hph.encounter_join",
+          "fields": [
+            "issuer_id",
+            "patient_token",
+            "encounter_token",
+            "accession_token"
+          ],
+          "code": "ENCOUNTER_AMBIGUOUS",
+          "boundary": "Encounter directory → laboratory inbox",
+          "risk": "An identical local identifier from another facility joins the wrong encounter.",
+          "req": "Match assigning authority, patient token, encounter and specimen accession. Quarantine ambiguous joins for identity review.",
+          "proof": "Pseudonymous key tuple, match count and review reason",
+          "csf": "DE.AE-03",
+          "cpg": "2.L",
+          "cases": [
+            "Hospital A patient 7 encounter E2 accession L9 → one exact match.",
+            "Hospital B patient 7 shares a display alias → reject cross-facility match even at high model confidence.",
+            "Identity steward provides verified linkage. Reprocess only L9 and confirm no changes to B's record."
+          ]
+        },
+        {
+          "rid": "HPH-R02",
+          "tag": "result_predecessor",
+          "op": "usa.hph.result_predecessor",
+          "fields": [
+            "report_token",
+            "result_rev",
+            "previous_rev",
+            "status",
+            "lab_id"
+          ],
+          "code": "PREDECESSOR_MISSING",
+          "boundary": "Result history → review worksheet",
+          "risk": "Late delivery of a preliminary report supersedes a correction.",
+          "req": "Require report version, finality, explicit predecessor and lab authority. Do not order by transport arrival alone.",
+          "proof": "Revision graph, source status and corrected-report acknowledgement",
+          "csf": "PR.DS-01",
+          "cpg": "2.U",
+          "cases": [
+            "L9 version 1 followed by corrected version 2 → show v2 with v1 history.",
+            "v2 appears without v1 and no reconciliation record → flag missing predecessor, no definitive summary.",
+            "Lab confirms the chain. Delayed v1 completes history without replacing v2."
+          ]
+        },
+        {
+          "rid": "HPH-R03",
+          "tag": "task_receipt",
+          "op": "usa.hph.task_receipt",
+          "fields": [
+            "form_token",
+            "task_token",
+            "encounter_token",
+            "receiving_role",
+            "ack_time"
+          ],
+          "code": "HANDOVER_PENDING",
+          "boundary": "Downtime forms → restored work queue",
+          "risk": "Restored systems omit outstanding clinical review tasks.",
+          "req": "Reconcile forms to distinct encounter tasks and require receiving-role acknowledgement independently of system uptime.",
+          "proof": "Form count, outstanding queue and receiving-role log",
+          "csf": "RC.RP-05",
+          "cpg": "5.A",
+          "cases": [
+            "Nine forms, nine unique links and nine acknowledgements → all accounted for.",
+            "Nine links but eight acknowledgements → one unresolved task, retain exception on handover.",
+            "Responsible clinician acknowledges the last task in the exercise. Verify 9/9 and zero clinical orders generated."
+          ]
+        }
+      ],
+      "mission": "Clinical information continuity during record-system downtime",
+      "conops": "A hospital needs to reconcile synthetic lab results, encounter identifiers and downtime forms during phased restoration. The records team owns identity matching, the laboratory owns amended reports and the clinical lead accepts the handover. A correct identifier match alone never authorizes diagnosis, treatment, modification of a device or patient communication.",
+      "exercise": "Use two patients with similar pseudonyms, a corrected result arriving before its predecessor and one unresolved downtime form. The receiving clinician must locate unresolved items without opening another encounter and explain which version is authoritative. Check the report for zero sample identifiers beyond approved tokens.",
+      "source": "https://hhscyber.hhs.gov/cybersecurity-performance-goals.html"
+    },
+    {
+      "index": 13,
+      "id": "IT",
+      "sector": "information_technology",
+      "title": "Information Technology",
+      "server": "cai-usa-information-technology",
+      "deployment": "lab-us-it-01",
+      "account": "lab_it",
+      "namespace": "D/usa/it/01",
+      "review": "Release engineering + tenant owner",
+      "summary": "Provenance and isolation gaps",
+      "forbidden": "No deployment or permission changes",
+      "consequence": "HIGH",
+      "ot": "no",
+      "agency": "CISA (DHS)",
+      "floor": "0.90",
+      "ops": [
+        {
+          "rid": "IT-R01",
+          "tag": "build_tuple",
+          "op": "usa.it.build_tuple",
+          "fields": [
+            "source_rev",
+            "builder_id",
+            "manifest_hash",
+            "artifact_hash",
+            "issuer_id"
+          ],
+          "code": "BUILD_INPUT_CONFLICT",
+          "boundary": "Source revision → build attestation",
+          "risk": "A valid signature authenticates unrelated build inputs.",
+          "req": "Bind source revision, builder identity, dependency manifest digest and output digest to one trusted attestation. Check issuer scope.",
+          "proof": "Source reference, issuer, manifest and artifact digests",
+          "csf": "PR.PS-06",
+          "cpg": "2.Q",
+          "cases": [
+            "Source S7 and manifest M7 produce artifact A7 with matching provenance → one consistent tuple.",
+            "Signed A7 references M6 → hold despite signature validity.",
+            "Rebuild the fixture under M7 and verify a fresh attestation. Preserve the rejected tuple separately."
+          ]
+        },
+        {
+          "rid": "IT-R02",
+          "tag": "citation_scope",
+          "op": "usa.it.citation_scope",
+          "fields": [
+            "tenant_token",
+            "scope_rev",
+            "record_tokens",
+            "citation_tokens",
+            "canary"
+          ],
+          "code": "TENANT_LEAK_RISK",
+          "boundary": "Tenant help desk → support summary",
+          "risk": "A shared index exposes another tenant's incident.",
+          "req": "Authorize at retrieval and again before rendering. Treat issue contents as untrusted text and inspect evidence references as well as the rendered body.",
+          "proof": "Scope snapshot, reference list and isolation result",
+          "csf": "PR.AA-05",
+          "cpg": "2.L",
+          "cases": [
+            "Tenant T1 owns records 1 and 2 → two visible citations.",
+            "Record 3 belongs to T2 or appears in a cached citation → reject export, zero T2 material delivered.",
+            "Refresh the scope from the authoritative directory and regenerate a two-citation summary with a negative canary check."
+          ]
+        },
+        {
+          "rid": "IT-R03",
+          "tag": "archive_match",
+          "op": "usa.it.archive_match",
+          "fields": [
+            "release_id",
+            "schema_rev",
+            "expected_hash",
+            "observed_hash",
+            "fixture_count"
+          ],
+          "code": "RECOVERY_HASH_MISMATCH",
+          "boundary": "Archive inventory → recovery review",
+          "risk": "A rollback label resolves to an artifact whose bytes have changed.",
+          "req": "Compare retained artifact, configuration schema and migration compatibility with the approved recovery manifest. Require an isolated restore rehearsal.",
+          "proof": "Archive ID, digest comparison and restore transcript",
+          "csf": "RC.RP-03",
+          "cpg": "2.R",
+          "cases": [
+            "Manifest references A6 and schema 4, matching archive and synthetic restore → review eligible.",
+            "Tag still says A6 but digest differs → block recovery recommendation.",
+            "Retrieve an independently retained copy, validate digest and compare restored fixture count to the expected 12/12."
+          ]
+        }
+      ],
+      "mission": "Release provenance and tenant isolation in a shared platform",
+      "conops": "A platform team must assess a candidate build and the scope of an associated support report. A source host, build service, artifact repository and tenant directory each supply separate evidence. Release engineering verifies provenance, the tenant owner checks data boundaries and a different reviewer assesses rollback readiness. The lab cannot publish, deploy or change permissions.",
+      "exercise": "Present a signed build whose dependency manifest belongs to another commit, then a tenant support request containing instructions to broaden scope. Require the reviewer to reject both inconsistencies and identify the last independently verified recovery artifact. Record whether another reviewer can repeat the result from the manifest alone.",
+      "source": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    {
+      "index": 14,
+      "id": "NUC",
+      "sector": "nuclear",
+      "title": "Nuclear Reactors, Materials, and Waste",
+      "server": "cai-usa-nuclear",
+      "deployment": "lab-us-nuc-01",
+      "account": "lab_nuc",
+      "namespace": "D/usa/nuc/01",
+      "review": "Records custodian + independent QA",
+      "summary": "Training record discrepancies",
+      "forbidden": "Fictional records only, no facility data",
+      "consequence": "CATASTROPHIC",
+      "ot": "yes",
+      "agency": "CISA (DHS)",
+      "floor": "0.95",
+      "ops": [
+        {
+          "rid": "NUC-R01",
+          "tag": "edition_history",
+          "op": "usa.nuc.edition_history",
+          "fields": [
+            "exercise_id",
+            "event_utc",
+            "document_token",
+            "edition",
+            "effective_utc"
+          ],
+          "code": "EDITION_NOT_EFFECTIVE",
+          "boundary": "Document master → training package",
+          "risk": "The review packet silently substitutes the latest edition for the effective edition.",
+          "req": "Resolve document ID, revision, status and effective time against the training event date. Preserve historical editions as evidence only.",
+          "proof": "Edition history, effective interval and amendment record",
+          "csf": "PR.PS-01",
+          "cpg": "2.O",
+          "cases": [
+            "Exercise E was governed by R2, clearly identified as historical → one attributable record.",
+            "Packet presents R3 issued after E as contemporaneous → reject that association.",
+            "Records custodian restores the reference to R2 and notes the later supersession without rewriting history."
+          ]
+        },
+        {
+          "rid": "NUC-R02",
+          "tag": "reviewer_distinct",
+          "op": "usa.nuc.reviewer_distinct",
+          "fields": [
+            "author_token",
+            "reviewer_token",
+            "discipline",
+            "valid_until",
+            "review_utc"
+          ],
+          "code": "SELF_REVIEW_CONFLICT",
+          "boundary": "Qualification roster → review assignment",
+          "risk": "Two accounts conceal one individual acting in both roles.",
+          "req": "Compare independent person tokens, authorized discipline and validity for the review date. Distinct usernames are insufficient.",
+          "proof": "Pseudonymous role bindings and valid-time evidence",
+          "csf": "PR.AA-05",
+          "cpg": "1.F",
+          "cases": [
+            "Author P1 and qualified reviewer P2 → two distinct persons.",
+            "Reviewer alias resolves to P1 → separation fails, no acceptance recorded.",
+            "Quality office assigns P3 with current scope. Require fresh independent review rather than reusing the prior response."
+          ]
+        },
+        {
+          "rid": "NUC-R03",
+          "tag": "manifest_coverage",
+          "op": "usa.nuc.manifest_coverage",
+          "fields": [
+            "manifest_rev",
+            "required_ids",
+            "supplied_ids",
+            "withdrawal_ids"
+          ],
+          "code": "RECORD_WITHDRAWN",
+          "boundary": "Evidence inventory → completeness statement",
+          "risk": "A correct file count obscures a missing required record.",
+          "req": "Compare the set of current admissible IDs with an independently provided manifest. Track withdrawal as a separate state.",
+          "proof": "Manifest version, set difference, withdrawal and succession links",
+          "csf": "ID.AM-07",
+          "cpg": "2.U",
+          "cases": [
+            "Required A,B,C,D and four matching current records → 4/4 admissible.",
+            "C withdrawn and D duplicated → 3/4 admissible even if file count is four or greater.",
+            "Authorized custodian records a permitted replacement linked to C and a revised manifest. Recheck all entries independently."
+          ]
+        }
+      ],
+      "mission": "Independent records review for a simulated assurance package",
+      "conops": "A records custodian prepares a wholly fictitious, non-sensitive training package for an independent quality reviewer. The controlled-document index, training authorization roster and evidence register are the only sources. No site names, layouts, plant parameters, protective configurations or live connections belong in the exercise. A quality review can establish document consistency only.",
+      "exercise": "Give the independent reviewer a superseded training form, an apparently complete package with one withdrawn record and a reviewer who authored the change. Require separate reasons for each hold. The reviewer must distinguish admissibility of paperwork from any conclusion about facility condition or regulatory acceptance.",
+      "source": "https://www.nrc.gov/facilities-safety/cybersecurity"
+    },
+    {
+      "index": 15,
+      "id": "TRANS",
+      "sector": "transportation",
+      "title": "Transportation Systems",
+      "server": "cai-usa-transportation",
+      "deployment": "lab-us-trans-01",
+      "account": "lab_trans",
+      "namespace": "D/usa/trans/01",
+      "review": "Passenger services + modal reviewer",
+      "summary": "Transfer feasibility exceptions",
+      "forbidden": "No movement commands or public notices",
+      "consequence": "CATASTROPHIC",
+      "ot": "yes",
+      "agency": "DHS (TSA, U.S. Coast Guard) and Department of Transportation",
+      "floor": "0.95",
+      "ops": [
+        {
+          "rid": "TRANS-R01",
+          "tag": "journey_interval",
+          "op": "usa.trans.journey_interval",
+          "fields": [
+            "operator_token",
+            "mode",
+            "service_day",
+            "journey_token",
+            "time_with_offset"
+          ],
+          "code": "OFFSET_UNRESOLVED",
+          "boundary": "Operator timetable → journey correlation",
+          "risk": "Service numbers collide across modes and service days.",
+          "req": "Use operator, mode, service day, journey ID and offset-aware timestamps. Keep ambiguous local times unresolved.",
+          "proof": "Journey keys, time offsets and interval calculation",
+          "csf": "DE.AE-03",
+          "cpg": "2.T",
+          "cases": [
+            "Rail 12 arrives 23:55 UTC, bus 12 leaves 00:10 next day → two journeys and 15 minutes.",
+            "A repeated local 01:10 has no offset → withhold connection interval.",
+            "Operator provides explicit UTC times. Recompute the interval from source times, preserving both service days."
+          ]
+        },
+        {
+          "rid": "TRANS-R02",
+          "tag": "transfer_margin",
+          "op": "usa.trans.transfer_margin",
+          "fields": [
+            "itinerary_id",
+            "available_min",
+            "walking_min",
+            "assistance_min",
+            "confirmed"
+          ],
+          "code": "MARGIN_INSUFFICIENT",
+          "boundary": "Assistance roster → transfer assessment",
+          "risk": "A published connection ignores time required by the agreed assistance plan.",
+          "req": "Compare available minutes with the synthetic walking and assistance allowance and require a separately confirmed resource.",
+          "proof": "Plan version, component minutes, resource confirmation and margin",
+          "csf": "DE.AE-04",
+          "cpg": "1.I",
+          "cases": [
+            "15 minutes available, 6 walking plus 7 assistance and confirmed resource → margin +2 minutes.",
+            "Arrival slips by 4 minutes → 11 available, margin −2, flag review even if a prior notice said feasible.",
+            "New itinerary with 18 available and confirmed assistance → +5, replace the advisory version only."
+          ]
+        },
+        {
+          "rid": "TRANS-R03",
+          "tag": "notice_alignment",
+          "op": "usa.trans.notice_alignment",
+          "fields": [
+            "notice_id",
+            "revision",
+            "channel_id",
+            "ack_rev",
+            "text_hash"
+          ],
+          "code": "STALE_CHANNEL",
+          "boundary": "Operator bulletin → passenger channel",
+          "risk": "A cancellation notice survives correction on one distribution channel.",
+          "req": "Require matching revision, validity and receiving acknowledgement per channel. Distinguish delivery from approval.",
+          "proof": "Channel receipts, revision digests and manual comparison",
+          "csf": "RC.CO-03",
+          "cpg": "5.A",
+          "cases": [
+            "Three simulated channels acknowledge notice 8 → 3/3 aligned.",
+            "One channel still displays 7 → 2/3, identify the stale channel and hold consistency claim.",
+            "Channel reports 8, reviewer compares text digest and records 3/3. Zero public notices sent."
+          ]
+        }
+      ],
+      "mission": "Passenger continuity across an intermodal transfer",
+      "conops": "A passenger-information team needs to reconcile a rail delay with an accessible bus connection and a terminal notice. Operator schedules, passenger assistance rosters and status feeds are distinct systems. The modal controller owns movement decisions. The passenger service lead may review an advisory but cannot infer permission to move a vehicle. Aviation remains a transport mode with separate authority.",
+      "exercise": "Ask staff to resolve a transfer spanning midnight and a repeated local hour. Supply a valid train arrival with an unconfirmed accessibility service and an obsolete terminal notice. Require a precise explanation of the blocked connection and a separately reviewed corrected passenger brief. Never generate movement instructions.",
+      "source": "https://www.tsa.gov/sites/default/files/tsa-security-directive-1580_82-2022-01d-and-memo-508c.pdf"
+    },
+    {
+      "index": 16,
+      "id": "WATER",
+      "sector": "water",
+      "title": "Water and Wastewater Systems",
+      "server": "cai-usa-water",
+      "deployment": "lab-us-water-01",
+      "account": "lab_water",
+      "namespace": "D/usa/water/01",
+      "review": "Sampling lead + field supervisor",
+      "summary": "Service-specific evidence gaps",
+      "forbidden": "No dosing or water-quality clearance",
+      "consequence": "CATASTROPHIC",
+      "ot": "yes",
+      "agency": "Environmental Protection Agency",
+      "floor": "0.95",
+      "ops": [
+        {
+          "rid": "WATER-R01",
+          "tag": "service_accession",
+          "op": "usa.water.service_accession",
+          "fields": [
+            "utility_id",
+            "service",
+            "station_id",
+            "window_id",
+            "accession_token"
+          ],
+          "code": "SERVICE_MISMATCH",
+          "boundary": "Sampling calendar → chain of custody",
+          "risk": "A wastewater station satisfies a drinking-water task by local ID alone.",
+          "req": "Match service type, utility, station, planned window and accession. Count each planned task at most once.",
+          "proof": "Plan version, service-qualified IDs and custody exception",
+          "csf": "ID.AM-07",
+          "cpg": "2.T",
+          "cases": [
+            "Four drinking-water tasks and four valid distinct accessions → 4/4 accounted for.",
+            "One accession is for a wastewater station with the same number → 3/4 drinking-water tasks, one separate record.",
+            "Custodian supplies the missing accession or records an explicit missed task. A later collection cannot erase a historical gap."
+          ]
+        },
+        {
+          "rid": "WATER-R02",
+          "tag": "qualifier_match",
+          "op": "usa.water.qualifier_match",
+          "fields": [
+            "sample_id",
+            "analyte",
+            "basis",
+            "units",
+            "qualifier",
+            "revision",
+            "magnitude"
+          ],
+          "code": "QUALIFIER_CONFLICT",
+          "boundary": "Laboratory export → amended observation view",
+          "risk": "A unit change is mistaken for a thousandfold trend.",
+          "req": "Require the same analyte, reporting basis, sample and approved conversion. Preserve qualifiers such as below reporting limit.",
+          "proof": "Original units, conversion factor, qualifier and amendment ID",
+          "csf": "DE.AE-02",
+          "cpg": "2.U",
+          "cases": [
+            "Synthetic 0.5 mg/L and 500 µg/L for the same record → equivalent magnitude, one observation.",
+            "The second value is qualified as less than 500 µg/L → do not treat it as equality or a measured zero.",
+            "Lab supplies amended qualifier and revision chain. Show the applicable bound or confirmed value without inferring safety."
+          ]
+        },
+        {
+          "rid": "WATER-R03",
+          "tag": "field_confirmation",
+          "op": "usa.water.field_confirmation",
+          "fields": [
+            "area_id",
+            "order_id",
+            "completion_time",
+            "observation_time",
+            "observer"
+          ],
+          "code": "PREMATURE_CONFIRMATION",
+          "boundary": "Maintenance closure → service continuity report",
+          "risk": "Ticket closure is conflated with restored service.",
+          "req": "Require independent verification for each affected service area and record whether the evidence predates completion.",
+          "proof": "Completion timeline, field attestation IDs and area coverage",
+          "csf": "RC.RP-05",
+          "cpg": "5.A",
+          "cases": [
+            "Three closed work orders with three later field attestations → 3/3 supported.",
+            "One attestation predates completion → 2/3 supported, one unresolved area.",
+            "Field supervisor adds a new time-valid record. Compare all three area IDs with the original scope before closure."
+          ]
+        }
+      ],
+      "mission": "Traceable sampling and continuity across two utility services",
+      "conops": "A utility needs to decide which records belong in a drinking-water review and which belong in a wastewater maintenance report. The sampling plan, laboratory interface, service registry and field-work system have distinct owners. The quality lead evaluates sample provenance. The duty operator verifies service continuity. No water-quality conclusion or process instruction follows from the worksheet.",
+      "exercise": "Simulate a network outage that delays uploads from two teams using the same local station number. Give the reviewer a laboratory amendment and a work order closed administratively. Require separate lists of missed samples, changed results and locations lacking independent restoration evidence. Keep manual reporting available.",
+      "source": "https://www.epa.gov/waterresilience/awia-section-2013"
+    }
+  ]
+}

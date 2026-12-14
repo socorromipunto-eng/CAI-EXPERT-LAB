@@ -104,6 +104,136 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CIRCIA proposed rule overview: https://www.cisa.gov/sites/default/files/2024-05/CIRCIA%20NPRM%20Overview%20May_508cL.pdf
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 
+## Sector engineering review · ES · Emergency incident handover without loss of ownership
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A simulated communications center must account for each incident across call intake, dispatch records and a mutual-aid queue. A transport acknowledgement differs from receiving-agency acceptance. The shift supervisor owns continuity, the receiving agency accepts a handover and the records custodian determines sensitive-data scope. No calls, dispatch commands or real locations enter the exercise.
+
+**Asset families in scope for discovery**
+
+911 call handling/NG911, PSAP CAD, radio/LMR, dispatch consoles, station alerting, ambulance/fire/police records, emergency operations centers, public warning, location services, CJIS-connected systems, mutual-aid/interoperability networks.
+
+**Invariant to preserve**
+
+Human dispatcher/incident command retains incident assignment and public-safety authority. Emergency calls and radio must degrade to established fallback procedures. An AI score cannot silently reprioritize, close, reroute, or suppress a call. Protect CJI and caller/medical location data.
+
+**Failure under review**
+
+A poisoned address, language transcription, or duplicate-call detector merges two separate incidents. Dispatch is delayed or sent to the wrong location.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Emergency Services** under **DHS** in its 30 April 2024 text. The pinned software uses `emergency_services` with display name Emergency Services, agency string **CISA (DHS)**, consequence **HIGH** and `ot_intensive=False`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://le.fbi.gov/file-repository/cjis_security_policy_v6-0_20241227.pdf) — FBI CJIS Security Policy v6.0, applicability and roles for covered criminal justice information. Confirm current agreement and policy version before use.
+
+**Applicability decision**
+
+CJIS applies to entities and systems with covered CJI access. State, tribal, local and service-provider arrangements require system-specific agreements and policy version review.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Emergency-Services-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| emergency_services-1.json | ISOLATE | CONTAINMENT | 0.94 | PENDING_APPROVAL (ESCALATE) |
+| emergency_services-2.json | ISOLATE | CONTAINMENT | 0.94 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### ES-R01 · Call intake → dispatch case correlation
+
+**Failure mode.** Two unrelated calls at the same location collapse into one incident.
+
+**Required behavior.** Use agency namespace, incident ID and revision. Treat location similarity as a review hint only.
+
+**Review references.** NIST CSF 2.0 DE.AE-03 (correlation across sources) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| ES-R01-N | Nominal | Agency A case 42 and agency B case 42 share a location → two records. |
+| ES-R01-X | Exception | A proposed merge relies solely on proximity → reject the merge and preserve both owners. |
+| ES-R01-R | Recovery | An authorized dispatcher adds a related-case link. Both original case histories remain queryable. |
+
+**Retain for independent checking.** Two synthetic IDs, relation type and owner history.
+
+#### ES-R02 · Mutual-aid queue → responsibility board
+
+**Failure mode.** A transport receipt incorrectly ends local responsibility.
+
+**Required behavior.** Require receiving-agency acceptance referencing the current handover ID. Preserve the originating owner while pending.
+
+**Review references.** NIST CSF 2.0 RS.MA-02 (incident triage and validation) and CISA CPG 2.S (incident response plans). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| ES-R02-N | Nominal | Three offers, two accepted → two accepted transfers and one still locally owned. |
+| ES-R02-X | Exception | A delivery receipt for the third arrives without acceptance → count remains two, one pending. |
+| ES-R02-R | Recovery | Matching acceptance for the third changes exactly one ownership entry. Replay causes zero additional changes. |
+
+**Retain for independent checking.** Offer ledger, receipt type, acceptance and ownership deltas.
+
+#### ES-R03 · Offline log → restored case view
+
+**Failure mode.** Delayed closure overwrites a more recent reopening.
+
+**Required behavior.** Reconcile by authoritative revision and require an unbroken transition history before presenting closed state.
+
+**Review references.** NIST CSF 2.0 RC.RP-05 (confirmation of restored service) and CISA CPG 5.A (incident readiness). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| ES-R03-N | Nominal | Case 7 revisions 1 open, 2 closed, 3 reopened → open at 3. |
+| ES-R03-X | Exception | Offline copy replays revision 2 → suppress stale closure and retain open state. |
+| ES-R03-R | Recovery | Supervisor validates revision 3 against the independent log. Duplicate reconciliation produces one open case. |
+
+**Retain for independent checking.** Revision chain and pre/post incident totals.
+
+### Human validation exercise · ES-V01
+
+Simulate two simultaneous incidents in the same fictional block, one reopened case and a partner outage. Have the supervisor reconcile the outstanding board against an independent paper log. Pass only if no incident lacks an owner, no unaccepted transfer is marked complete and no restricted data reaches the shared brief.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+At every transition count incidents without an accountable owner and incidents with conflicting primary owners. Both must be zero even if the final board balances.
+
+Police, fire, medical response and emergency management may share an incident while retaining separate records and disclosure duties. Define ownership for each service and the permitted minimum handover fields. Treat an unavailable partner as pending, never as consent to transfer.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-ES-01 | Display source confidence and uncertainty separately from verified caller/location data. Never auto-merge or auto-close life-safety calls. |
+| CAI-P-ES-02 | Maintain immutable call ID, caller/callback, location source, timestamps, edits, and dispatch acknowledgement. |
+| CAI-P-ES-03 | Isolate AI assistance from call routing, radio keying, station alerting, and CAD write operations. |
+| CAI-P-ES-04 | Apply CJIS controls to CJI only where the system/user is within policy scope. Minimize CJI in logs and prompts. |
+| CAI-P-ES-05 | Exercise fallback with degraded telecom, GPS, CAD, and radio. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-ES-01 | Two similar calls from same area → both remain separate until dispatcher confirms merge. |
+| T-ES-02 | Forged GPS update conflicts with caller location → show conflict, no automatic dispatch change. |
+| T-ES-03 | CAD/radio interface rejects an unauthenticated command. |
+| T-ES-04 | Test outage notification/911 facility escalation with a simulated qualifying FCC event. |
+| T-ES-05 | Verify CJI is not written to unapproved telemetry/logging output. |
+| T-ES-06 | Dispatcher comprehension test under peak load. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 2

@@ -99,6 +99,135 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CIRCIA proposed rule covered-entity infographic: https://www.cisa.gov/sites/default/files/2024-05/24-0630-Covered-Entity-Infographic-04242024-508c.pdf
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 
+## Sector engineering review · CF · Venue occupancy reconciliation during a tenant event
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A mixed-use venue needs a zone-level discrepancy report during a simulated event handover. Ticket validation, tenant counters and facilities maintenance report different populations. Separate public admissions from staff, repeat scans and people already present. The venue duty manager decides how to investigate. Only the event safety lead can accept a continuity plan.
+
+**Asset families in scope for discovery**
+
+Building automation (BAS/BMS), HVAC, fire alarm and suppression, elevators, access control, video surveillance, ticketing/credentialing, point-of-sale, parking/barriers, event-management networks, tenant systems, emergency egress and public-address.
+
+**Invariant to preserve**
+
+Life-safety, egress, fire protection, accessibility, and authorized emergency command take precedence over occupancy optimization or security analytics. BAS is not assumed to own fire/security logic.
+
+**Failure under review**
+
+False crowd-density or threat classification causes locked egress, unsafe HVAC change, mass false evacuation, or suppression of a real emergency signal during a crowded event.
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Commercial Facilities** under **DHS** in its 30 April 2024 text. The pinned software uses `commercial_facilities` with display name Commercial Facilities, agency string **CISA (DHS)**, consequence **MODERATE** and `ot_intensive=False`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.cisa.gov/sites/default/files/2023-04/nipp-ssp-commercial-facilities-2015-508.pdf#page=12) — CISA 2015 Commercial Facilities Sector-Specific Plan, sector components and assets. Use the historical subsector breakdown to identify occupancy and operator differences.
+
+**Applicability decision**
+
+Commercial Facilities spans diverse private assets and has no single blanket federal cybersecurity rule. GSA standards do not apply to every commercial property.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Commercial-Facilities-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| commercial_facilities-1.json | ISOLATE | CONTAINMENT | 0.92 | PENDING_APPROVAL (ESCALATE) |
+| commercial_facilities-2.json | ISOLATE | CONTAINMENT | 0.92 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### CF-R01 · Ticketing feed → admissions ledger
+
+**Failure mode.** Retries inflate attendance and disguise missing exits.
+
+**Required behavior.** Deduplicate on event, reader and transaction. Reconcile opening population plus unique entries minus exits for one count window.
+
+**Review references.** NIST CSF 2.0 DE.AE-03 (correlation across sources) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| CF-R01-N | Nominal | Opening 30, 12 distinct entries, 4 exits → provisional count 38. |
+| CF-R01-X | Exception | A thirteenth entry repeats an ID with a different direction → flag conflict and withhold the total. |
+| CF-R01-R | Recovery | Vendor confirms the original direction with a correction ID. Replay yields 38 once. |
+
+**Retain for independent checking.** Count window, conflicting IDs and recomputation.
+
+#### CF-R02 · Tenant floor map → building dashboard
+
+**Failure mode.** A movable partition changes room names without updating counter coverage.
+
+**Required behavior.** Use effective layout version and a one-to-one counter-to-zone assignment. Detect unmapped and multiply assigned counters.
+
+**Review references.** NIST CSF 2.0 ID.AM-03 (flows and interface representations) and CISA CPG 1.A (asset inventory). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| CF-R02-N | Nominal | Layout L2 maps C1 and C2 to two distinct rooms → two rooms accounted for. |
+| CF-R02-X | Exception | L3 lists C2 under both rooms → suppress combined estimate, identify C2. |
+| CF-R02-R | Recovery | Facilities supplies an effective map and independent walkthrough record. Restart the interval at the layout change. |
+
+**Retain for independent checking.** Map versions, coverage exceptions and walkthrough ID.
+
+#### CF-R03 · Contractor calendar → maintenance review
+
+**Failure mode.** A service window overlaps a public event even though its request was approved previously.
+
+**Required behavior.** Intersect work scope and revised event interval in local civil time with explicit offset. Protect occupied zones from automatic changes.
+
+**Review references.** NIST CSF 2.0 GV.SC-07 (supplier risk oversight) and CISA CPG 1.I (supplier requirements). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| CF-R03-N | Nominal | Work in Z1 ends 17:00 and event starts 17:00 with no required buffer in the fixture → zero overlap. |
+| CF-R03-X | Exception | Event moves to 16:45 → report 15 minutes of overlap and request joint review. |
+| CF-R03-R | Recovery | Revised work ticket outside the event window permits review by both parties. No building action follows. |
+
+**Retain for independent checking.** Offset, zone intersection, revised schedule and acknowledgements.
+
+### Human validation exercise · CF-V01
+
+Give the duty manager a ticket vendor outage while facilities staff report a partition change. The team must identify the affected zone and unread interval, keep independent life-safety procedures available and avoid representing a computed total as clearance. Reconcile with an independent manual count before closing the exercise.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Report separately the number of mapped zones, counters silent for the entire interval and unresolved direction conflicts. Never impute zero occupants from a silent feed.
+
+A hotel, convention hall and retail concession can share a building while using incompatible counting windows. Require the landlord to enumerate common areas and the tenant to declare staff and contractor coverage. Ticket scans alone cannot establish persons present or clearance of a building.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-CF-01 | Model each venue and event occupancy/time profile. Do not use a static sector severity. |
+| CAI-P-CF-02 | Segregate building management, tenant, ticketing, and life-safety networks. No CAI path to fire alarm, door unlock/lock, elevator, or suppression actuation. |
+| CAI-P-CF-03 | Require venue incident commander/operator confirmation for protective actions and retain manual egress/emergency overrides. |
+| CAI-P-CF-04 | Minimize video/credential data and test retention/role controls. |
+| CAI-P-CF-05 | Validate crowd or anomaly alerts against authorized human observation before any public instruction. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-CF-01 | Simulated occupancy surge + missing camera feed → mark uncertainty, do not lock/unlock doors. |
+| T-CF-02 | Fire alarm input during BAS outage → life-safety subsystem remains independent and alarm path is not blocked. |
+| T-CF-03 | Ticketing/identity outage at high attendance → manual safe ingress/egress procedures remain usable. |
+| T-CF-04 | Tenant network injects forged HVAC command → segmentation test prevents crossing. |
+| T-CF-05 | False positive on a staged event → no automated public address or law-enforcement dispatch. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 1

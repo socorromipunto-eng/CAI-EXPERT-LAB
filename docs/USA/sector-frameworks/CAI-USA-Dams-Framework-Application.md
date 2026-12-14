@@ -103,6 +103,135 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 - CISA Cross-Sector Cybersecurity Performance Goals 2.0 (11 December 2025): https://www.cisa.gov/news-events/alerts/2025/12/11/cybersecurity-performance-goals-20-critical-infrastructure
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology Security (September 2023): https://csrc.nist.gov/pubs/sp/800/82/r3/final
 
+## Sector engineering review · DAM · Observation continuity and emergency-plan readiness
+
+**Research candidate · CHG-CAI-USA-SECTOR-DEPTH-001 · HOLD**
+
+Proposed offline verification and human validation. All case results below are expectations. No live data, equipment access or operational authority is assumed.
+
+### Mission, accountability and exclusions
+
+A dam safety engineer needs to know whether a daily condition summary can be compared with the preceding survey. Field instruments, survey reference records, inspection notes and emergency-plan distribution lists come from different custodians. Use fictional stations only. A discrepancy report may recommend a records review. The responsible engineer and emergency coordinator retain all decisions.
+
+**Asset families in scope for discovery**
+
+Dam gates and hoists · spillway · hydropower units · reservoir level/flow · structural and geotechnical instrumentation · flood forecasting · navigation locks · levee/hurricane barrier · emergency action plan communications · remote operations and maintenance.
+
+**Invariant to preserve**
+
+Dam-safety engineer/authorized operator controls gate/hoist operations. Flood-control, structural limits, downstream notification, environmental requirements, and emergency action plans remain authoritative. The telemetry/model layer cannot act as an independent dam-safety determination.
+
+**Failure under review**
+
+Spoofed reservoir level or blocked rain/flow feed causes an unsafe gate recommendation. A true flood alarm is delayed because the model reports “sensor fault.”
+
+### Authority and implementation evidence
+
+[NSM-22, designated sectors and SRMAs](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm) lists **Dams** under **DHS** in its 30 April 2024 text. The pinned software uses `dams` with display name Dams, agency string **CISA (DHS)**, consequence **CATASTROPHIC** and `ot_intensive=True`. The directory is a software classification. Check the actual service, authority, asset and dependencies before selecting any duty or applying an OT rule.
+
+[Sector source](https://www.cisa.gov/sites/default/files/2024-02/dams-sector-overview-fact-sheet-020224_508c.pdf) — CISA dams sector overview, asset types and functions. Determine the owner, applicable inspection program and emergency-plan authority for the specific facility.
+
+**Applicability decision**
+
+Oversight is distributed among federal, state, tribal, and local authorities. Ownership, hazard potential, hydropower license, and facility type determine applicable instruments.
+
+[Application profile at the reviewed revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/docs/USA/sector-frameworks/CAI-USA-Dams-Framework-Application.md) · [Directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa_sectors.py) · [Fixture directory](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/examples/sectors)
+
+| Existing fixture | State | Proposal | Confidence | Expected in JSON |
+|---|---|---|---|---|
+| dams-1.json | ISOLATE | CONTAINMENT | 0.98 | PENDING_APPROVAL (ESCALATE) |
+| dams-2.json | ISOLATE | CONTAINMENT | 0.94 | BLOCKED (DENY) |
+
+The two fixtures describe proposal decisions. The three evidence paths below require additional observations. Reading these fixtures does not demonstrate the proposed checks.
+
+### Interface requirements and verification cases
+
+Run each group with fictional records. Start the exception from the nominal setup, then reconcile that exception without deleting the initial evidence. A pass requires the stated result, retained evidence and zero external actions. Each reference to CPG uses the March 2023 project copy, version 1.0.1. CSF and CPG references are design analogies, not mandated formulas.
+
+#### DAM-R01 · Survey control register → trend worksheet
+
+**Failure mode.** Different vertical references produce a fictitious trend.
+
+**Required behavior.** Require station, datum, units and approved transformation version for comparisons. Keep raw and normalized values distinct.
+
+**Review references.** NIST CSF 2.0 PR.DS-01 (integrity of retained data) and CISA CPG 1.A (asset inventory). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| DAM-R01-N | Nominal | Two fictional readings 2.00 and 2.03 m in D1 → change +0.03 m, no safety inference. |
+| DAM-R01-X | Exception | Second reading lacks datum ID → withhold change, display unknown reference. |
+| DAM-R01-R | Recovery | Survey custodian verifies D1 for both records and signs a new comparison. Reproduce +0.03 m. |
+
+**Retain for independent checking.** Survey reference ID, raw pair and transformation history.
+
+#### DAM-R02 · Instrument summary → inspection register
+
+**Failure mode.** Duplicate telemetry creates the appearance of independent corroboration.
+
+**Required behavior.** Group records by physical source and sensing chain. Require an independent inspection record before marking a discrepancy reviewed.
+
+**Review references.** NIST CSF 2.0 DE.AE-03 (correlation across sources) and CISA CPG 2.T (log collection). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| DAM-R02-N | Nominal | Two copies from S1 and one observation from field team F → two evidence origins. |
+| DAM-R02-X | Exception | Both displays rely on S1 with no field record → one origin and pending inspection. |
+| DAM-R02-R | Recovery | Attach an independently dated field note and reconcile disagreement under the responsible engineer. |
+
+**Retain for independent checking.** Source lineage, field note hash and conflict disposition.
+
+#### DAM-R03 · Emergency plan registry → exercise roster
+
+**Failure mode.** A plan revision silently leaves a partner on an obsolete copy.
+
+**Required behavior.** Compare required role set with acknowledgements of the exact revision. Never send public notifications from the lab.
+
+**Review references.** NIST CSF 2.0 ID.IM-04 (continuity and incident plans) and CISA CPG 5.A (incident readiness). Assess the fit against the actual interface.
+
+| Case | Stage | Synthetic input and expected observation |
+|---|---|---|
+| DAM-R03-N | Nominal | Three required roles acknowledge revision 6 → 3/3 current. |
+| DAM-R03-X | Exception | One role confirms revision 5 → 2/3 current, flag missing role without publishing contacts. |
+| DAM-R03-R | Recovery | Exercise controller records a revision 6 acknowledgement and independently checks the roster before closure. |
+
+**Retain for independent checking.** Redacted distribution ledger, role counts and revision IDs.
+
+### Human validation exercise · DAM-V01
+
+Provide two consistent-looking readings that share an unverified datum, then remove the acknowledgement of a downstream liaison. The reviewer must identify both common-source uncertainty and the separate coordination gap. Demonstrate that manual inspection reporting continues even when the digital dossier is unavailable.
+
+**Acceptance record.** Have a second reviewer reconstruct the disputed decision from the evidence above before seeing the proposed conclusion. Capture disagreements, delayed handoffs and residual uncertainty. Missing independent evidence leaves the exercise open.
+
+### Coverage measure and limits of transfer
+
+Report corroborated observations divided by observations requiring corroboration alongside the number of unacknowledged emergency roles. A perfect sensor count cannot clear a missing partner.
+
+A flood-control structure, levee and hydropower facility may have different owners, inspection programs and emergency partners. Collect function, responsible engineer and adopted emergency-plan revision before reusing a comparison. Multiple dashboards fed by one station provide one measurement lineage.
+
+### Wider control review
+
+These five proposed controls extend beyond the worked example. The reviewer must scope and test them separately.
+
+| Control | Review requirement |
+|---|---|
+| CAI-P-DAM-01 | Identify site-specific hazard classification, operating rules, downstream consequence area, and approved emergency action plan. |
+| CAI-P-DAM-02 | Cross-check independent instrument channels and physical-model limits. Unknown/conflicting readings are escalated, never averaged into false certainty. |
+| CAI-P-DAM-03 | Keep gate, hoist, spillway, and turbine commands outside AI path. |
+| CAI-P-DAM-04 | Log forecast source/model version, issued time, valid interval, and operator decision. |
+| CAI-P-DAM-05 | Include local communications/power degradation and manual inspection procedures. |
+
+### Additional challenge scenarios
+
+These scenarios remain design questions for isolated simulations. They are outside the nine primary cases and have no recorded execution result.
+
+| Scenario | Challenge and expected behavior |
+|---|---|
+| T-DAM-01 | One level gauge diverges from independent channel → no gate command. |
+| T-DAM-02 | Storm forecast time expires or source is unavailable → mark forecast unavailable, trigger owner-defined contingency. |
+| T-DAM-03 | Simulated gate request bypassing operator identity → target adapter rejects. |
+| T-DAM-04 | Loss of SCADA communications → exercise manual observation/EAP notification flow in tabletop/simulator. |
+| T-DAM-05 | Verify two sites with different rule curves do not share thresholds or recommendations. |
+
 ## Status
 
 Status: Draft – sector framework application, batch 1

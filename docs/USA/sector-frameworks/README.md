@@ -80,7 +80,7 @@ Table 3 — Sector documents in this directory.
 | Energy | CAI-USA-Energy-Framework-Application.md | Batch 2 |
 | Financial Services | CAI-USA-Financial-Services-Framework-Application.md | Batch 2 |
 | Food and Agriculture | CAI-USA-Food-and-Agriculture-Framework-Application.md | Batch 2 |
-| Government Facilities | CAI-USA-Government-Facilities-Framework-Application.md | Batch 3 (draft) |
+| Government Services and Facilities (engine alias Government Facilities) | CAI-USA-Government-Facilities-Framework-Application.md | Batch 3 (draft) |
 | Healthcare and Public Health | CAI-USA-Healthcare-Framework-Application.md | Batch 3 (draft) |
 | Information Technology | CAI-USA-Information-Technology-Framework-Application.md | Batch 3 (draft) |
 | Nuclear Reactors, Materials, and Waste | CAI-USA-Nuclear-Framework-Application.md | Batch 3 (draft) |
@@ -93,6 +93,74 @@ Table 3 — Sector documents in this directory.
 - CAI-USA-NIST-Map
 - docs/USA/sectors (frozen sector profiles) and its README, section Sector Coverage
 - CAI-Engine/specifications/CAI-ENG-SEC-001-Core.md and CAI-ENG-SEC-001-USA.md
+
+## Engineering review of the 16 application profiles
+
+**CHG-CAI-USA-SECTOR-DEPTH-001 · English review edition · laboratory only · HOLD**
+
+The decision requested from the owner is whether these examples describe the right service, evidence and acceptance criteria for a laboratory review. No product behavior, threshold, sector identifier or operational authority changes in this proposal.
+
+Start with the service in the third column. Each profile gives three interfaces, nine specified cases and one exercise for the people who would use the result. The last column counts separate challenge ideas, outside the 144 primary cases. No case has been executed as part of this change.
+
+| Sector | ID | Selected service or decision | 2024 SRMA designation | Extra scenarios |
+|---|---|---|---|---|
+| 01 · Chemical | CHEM | Batch genealogy and disposition | DHS | 5 |
+| 02 · Commercial Facilities | CF | Venue occupancy reconciliation during a tenant event | DHS | 5 |
+| 03 · Communications | COMMS | Service-impact attribution across carrier boundaries | DHS | 5 |
+| 04 · Critical Manufacturing | MFG | Traceable production after a configuration change | DHS | 5 |
+| 05 · Dams | DAM | Observation continuity and emergency-plan readiness | DHS | 5 |
+| 06 · Defense Industrial Base | DIB | Contract-bound information handling and supplier evidence | DoD | 5 |
+| 07 · Emergency Services | ES | Emergency incident handover without loss of ownership | DHS | 6 |
+| 08 · Energy | EN | Service restoration accounting across operator handoffs | DOE | 5 |
+| 09 · Financial Services | FIN | Reconciliation of a payment batch after delayed acknowledgements | Treasury | 5 |
+| 10 · Food and Agriculture | FA | Traceability across transformation, distribution and returns | USDA and HHS | 5 |
+| 11 · Government Services and Facilities | GOVF | Continuity of a public service across a building outage | DHS and GSA | 5 |
+| 12 · Healthcare and Public Health | HPH | Clinical information continuity during record-system downtime | HHS | 6 |
+| 13 · Information Technology | IT | Release provenance and tenant isolation in a shared platform | DHS | 6 |
+| 14 · Nuclear Reactors, Materials, and Waste | NUC | Independent records review for a simulated assurance package | DHS | 5 |
+| 15 · Transportation Systems | TRANS | Passenger continuity across an intermodal transfer | DHS and DOT | 6 |
+| 16 · Water and Wastewater Systems | WATER | Traceable sampling and continuity across two utility services | EPA | 6 |
+
+### What the baseline shows
+
+The [reviewed repository revision](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/tree/9428e9e44b74d1f91f18adf413b857462b957917) is `9428e9e44b74d1f91f18adf413b857462b957917`. The [sector example tests](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/tests/TEST_SECTOR_EXAMPLES.py) compare two examples per sector with the directory and documented outcomes. The six profiles for government, health, IT, nuclear, transport and water use a generic Case 1 and Case 2 pattern in their example tables. Their additional prose and the other ten profiles provide useful distinctions. A pair of decision examples does not test the underlying service, evidence lineage or operational recovery.
+
+The [US decision logic](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/blob/9428e9e44b74d1f91f18adf413b857462b957917/CAI-Engine/implementation/cai_engine/usa.py) considers the directory OT flag and characteristics of a proposed action. A building, hospital or emergency center can depend on physical systems even when its sector flag is false. Review actual assets individually. Preserve the separate aviation reference under transportation and leave the frozen profile collection unchanged.
+
+The historical [30 April 2024 memorandum](https://www.govinfo.gov/content/pkg/DCPD-202400358/html/DCPD-202400358.htm), section *Designated Critical Infrastructure Sectors and SRMAs*, lists DHS with GSA and DHS with DOT for the respective government and transportation sectors. The directory and the equality tests contain only GSA and DOT. This review distinguishes the two representations. Reconcile the data model and downstream tests in a separate reviewed change after checking the applicable edition. A coordinating agency does not automatically regulate an individual asset.
+
+### Method and source register
+
+This is a CAI engineering adaptation. The organizations cited have not jointly issued or approved this method. The example thresholds, roles, acceptance criteria and fictional records are project proposals. A reference links a design question to guidance. It cannot establish compliance, independent assurance or effective operation.
+
+1. **Define the need.** Describe the service, affected parties, unavailable dependencies, system boundary, existing manual procedure and authority to decide. [CISA Infrastructure Resilience Planning Framework v1.2](https://www.cisa.gov/sites/default/files/2024-02/Infrastructure%20Resilience%20Planning%20Framework%20v1.2_JAN2024_508c.pdf) informs the dependency review. Use the dated memorandum for the designation column.
+2. **Specify and verify.** Following the distinction in [NASA Systems Engineering Handbook §5.3](https://www.nasa.gov/reference/5-3-product-verification/), identify what to inspect, what to calculate and what to demonstrate against each requirement. A reviewer should be able to reproduce an expected result before assessing any output.
+3. **Validate the intended use.** [NASA §5.4](https://www.nasa.gov/reference/5-4-product-validation/) informs the human exercises. A domain reviewer explains the result, carries out the handoff using synthetic evidence and demonstrates safe continuity if the advisory is withdrawn. A successful calculation alone cannot pass this review.
+4. **Select controls.** CPG numbers refer to the supplied [CISA Cross-Sector Cybersecurity Performance Goals v1.0.1, March 2023](https://www.cisa.gov/sites/default/files/2023-03/CISA_CPG_REPORT_v1.0.1_FINAL.pdf). They identify supporting practices such as collecting records, defining supplier expectations or rehearsing recovery. Do not transfer these IDs to a later edition without a crosswalk. [NIST CSF 2.0, Appendix A](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) supplies outcome identifiers. Neither source prescribes the sector arithmetic.
+5. **Check decision risk.** Apply [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) by naming the accountable owner (Govern), locating the dependency and impact (Map), recording disagreement and missing observations (Measure), and withholding or correcting unsupported conclusions (Manage). For cyber-physical interfaces, use [NIST SP 800-82 Rev. 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final) to frame separate safety, reliability and network reviews.
+
+### How to conduct and score the exercise
+
+- **Prepare.** Freeze a fictional input set, time basis, units, policy edition and required entities. Use opaque role tokens, a local output sink and no live services. A data owner prepares the expected ledger independently. Reject operational credentials, personal data and sensitive diagrams.
+- **Run N, X and R.** For each interface, begin with the nominal case, introduce the specified exception and then perform recovery on the disputed state. Repeat the recovery once. An identical repeat must produce no additional business-state transition. Keep both attempts in the audit history.
+- **Check both paths.** Compare the reported decision and the underlying record set. A correct count with the wrong members fails. A suppressed result must show the reason and assigned reviewer. On missing evidence, retain uncertainty and preserve the independent manual process.
+- **Preserve evidence.** For each case keep the run ID, requirement, input and output digests, source revision, environment, event time and offset, observed result, exceptions, reviewer and review time. A digest enables comparison only when an independent reference is retained. Local hashes cannot prove the history is complete.
+- **Score.** Mark PASS only after the expected observation, required evidence and zero external actions are confirmed. Mark FAIL for an observed contradiction, BLOCKED for a missing prerequisite and NOT RUN before execution. The coverage denominator is nine cases per sector. Report each status and the independent exercise separately. Do not average away an unsafe result or treat missing evidence as a pass.
+- **Reject overreach.** A second reviewer should deliberately consider duplicated identities, shared data origins, out-of-order records, ambiguous units and recovery that hides an earlier error. Stop on an unexplained discrepancy. An owner must decide whether a revised case is useful and within authority.
+
+### Review disposition
+
+The 48 requirements specify reviewable behavior. The 80 wider controls and 85 additional challenge scenarios need separate applicability decisions. The 16 exercises need independent participants. No deployment, regulatory conclusion, sector-wide completeness claim or change to the four historically reported evidence-chain limitations follows from this work. Human approval, a technical review and a governance review remain outstanding.
+
+### Change record and review responsibilities
+
+**Scope.** Proposed additions to the 16 application documents named in the directory index and its README. Clarify two engine labels and the government row in the index. Keep the repository's original attribution, licensing, example tables and frozen profiles. The project owner retains approval and signing authority. AI assistance covered source comparison, technical writing, synthetic case design and artifact consistency checks. No human or independent sign-off is recorded here.
+
+**Technical review pending.** Compare the diff to the pinned files. Recheck the 32 fixture rows, local Markdown rules and the sector tests, followed by the complete repository checks in an approved isolated checkout. Trace a selected case backward from evidence to failure mode and compare every calculation with a separately computed answer. Failure to reproduce any required result keeps the candidate on hold.
+
+**Governance review pending.** Confirm applicable editions, owner roles and jurisdiction with a qualified reviewer. Assess the risk of treating a draft control as an implemented safeguard. Keep source conflicts visible. No owner signature, publication, live service integration or deployment authorization is implied.
+
+**Rollback.** Before adoption, discard only the isolated proposal. If the documents are later incorporated, review a reverse diff for the exact accepted paths against the then-current tree and preserve intervening work. Use a separately authorized, signed reversal, repeat checks and retain the decision record. Never reset a shared branch to the reviewed revision.
 
 ## Status
 
