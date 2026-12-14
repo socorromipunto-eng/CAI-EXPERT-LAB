@@ -1,5 +1,7 @@
 # CAI-EXPERT-LAB | Rust sector MCP architecture
 
+[Open the 16-sector engineering and Rust index](SECTORS.md)
+
 **Decision record CHG-CAI-MCP-PQC-016 · Revision 0.1 · USA research laboratory · HOLD**
 
 Owner and approval authority — Antonio José Socorro Marín. English design candidate for technical and governance review. The question for review is whether sixteen independently scoped MCP endpoints can evaluate synthetic evidence without giving a client authority to select its policy, approve itself, decrypt the archive or act on equipment.

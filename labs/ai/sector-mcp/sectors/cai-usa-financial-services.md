@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-fa-01`. Expect no approval credit and n
 | FIN-R03 | `usa.fin.finality_review` | `FINALITY_UNPROVEN` | State chronology, final code and distinct role tokens |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-fin-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Independent reconciler + treasury must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[FIN Rust module](../crypto/examples/sector_review/financial_services.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-fin-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

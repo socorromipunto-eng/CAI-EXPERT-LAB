@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-en-01`. Expect no approval credit and n
 | ES-R03 | `usa.es.case_replay` | `STALE_CLOSURE` | Revision chain and pre/post incident totals |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-es-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Shift supervisor + receiving agency must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[ES Rust module](../crypto/examples/sector_review/emergency_services.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-es-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

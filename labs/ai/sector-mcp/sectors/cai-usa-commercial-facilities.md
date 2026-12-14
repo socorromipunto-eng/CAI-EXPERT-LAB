@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-comms-01`. Expect no approval credit an
 | CF-R03 | `usa.cf.event_overlap` | `OCCUPIED_WINDOW` | Offset, zone intersection, revised schedule and acknowledgements |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-cf-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Venue duty lead + facilities must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[CF Rust module](../crypto/examples/sector_review/commercial_facilities.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-cf-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

@@ -1,5 +1,7 @@
 # CAI-EXPERT-LAB
 
+[16 USA sectors · profiles, MCP designs, diagrams, Rust and evidence](labs/ai/sector-mcp/SECTORS.md)
+
 [![CAI-Engine tests — main](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/actions/workflows/CAI-ENGINE-TESTS.yml/badge.svg?branch=main)](https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/actions/workflows/CAI-ENGINE-TESTS.yml)
 
 **Cybersecurity Artificial Intelligence Framework** — a governance framework and

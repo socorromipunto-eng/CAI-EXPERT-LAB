@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-nuc-01`. Expect no approval credit and 
 | IT-R03 | `usa.it.archive_match` | `RECOVERY_HASH_MISMATCH` | Archive ID, digest comparison and restore transcript |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-it-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Release engineering + tenant owner must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[IT Rust module](../crypto/examples/sector_review/information_technology.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-it-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

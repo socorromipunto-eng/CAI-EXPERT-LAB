@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-govf-01`. Expect no approval credit and
 | FA-R03 | `usa.fa.logger_coverage` | `INTERVAL_GAP` | Coverage bitmap, duplicate ID and alternate source proof |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-fa-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Traceability lead + quality must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[FA Rust module](../crypto/examples/sector_review/food_agriculture.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-fa-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

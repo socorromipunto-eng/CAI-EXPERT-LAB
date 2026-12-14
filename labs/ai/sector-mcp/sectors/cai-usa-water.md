@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-chem-01`. Expect no approval credit and
 | WATER-R03 | `usa.water.field_confirmation` | `PREMATURE_CONFIRMATION` | Completion timeline, field attestation IDs and area coverage |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-water-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Sampling lead + field supervisor must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[WATER Rust module](../crypto/examples/sector_review/water.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-water-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

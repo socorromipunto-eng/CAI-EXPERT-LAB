@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-fin-01`. Expect no approval credit and 
 | EN-R03 | `usa.en.supply_confirmation` | `SOURCE_UNCONFIRMED` | Source classification, endpoint attestations and change log |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-en-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Duty operator + continuity lead must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[EN Rust module](../crypto/examples/sector_review/energy.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-en-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.

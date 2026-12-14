@@ -123,5 +123,6 @@ jobs:
           cd crypto
           cargo +1.100.1 fmt --check
           cargo +1.100.1 fetch --locked
-          cargo +1.100.1 test --frozen
-          cargo +1.100.1 test --frozen --release
+          cargo +1.100.1 test --frozen --all-targets
+          cargo +1.100.1 test --frozen --release --all-targets
+          cargo +1.100.1 run --frozen --release --example sector_review | python -B ../review/compare_rust.py

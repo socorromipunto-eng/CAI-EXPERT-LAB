@@ -85,3 +85,9 @@ Replay the same approval against `lab-us-cf-01`. Expect no approval credit and n
 | CHEM-R03 | `usa.chem.recipe_history` | `REVISION_NOT_EFFECTIVE` | Revision timeline, ticket scope and two role IDs |
 
 **Evidence status.** Nine fixture calculations check selected invariants. The original nine domain scenarios, human exercise and cross-domain drills remain open. For lab-us-chem-01, retain the exact input version, operation, expected and observed exception, scope ID and disposition. Quality lead + process safety must independently reconcile the evidence before closing an exception.
+
+### Executable reference
+
+[CHEM Rust module](../crypto/examples/sector_review/chemical.rs) · [Inputs and expected observations](../SECTORS.md) · [Comparison procedure](../crypto/examples/sector_review/README.md)
+
+The module exercises three selected invariants over synthetic records. The runner binds all nine observations to `lab-us-chem-01` for one in-memory cryptographic round trip. It exposes no MCP transport or approval path.
