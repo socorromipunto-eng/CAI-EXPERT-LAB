@@ -5,6 +5,28 @@
 **Co-SRMAs in the April 2024 snapshot** DHS and DOT
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
+## TRANS · Passenger continuity across an intermodal transfer
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-transportation.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-transportation.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/transportation.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Transportation Systems — Passenger continuity across an intermodal transfer. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-transportation.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No movement commands or public notices. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Passenger names, accessibility details, operational routes and vehicle positions.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Passenger services + modal reviewer. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Operator timetable → journey correlation | `operator_token`, `mode`, `service_day`, `journey_token`, `time_with_offset` | `OFFSET_UNRESOLVED` |
+| Assistance roster → transfer assessment | `itinerary_id`, `available_min`, `walking_min`, `assistance_min`, `confirmed` | `MARGIN_INSUFFICIENT` |
+| Operator bulletin → passenger channel | `notice_id`, `revision`, `channel_id`, `ack_rev`, `text_hash` | `STALE_CHANNEL` |
+
 ## 1. Scope and decision boundary
 
 This profile defines a defensive review scope for the **Transportation Systems** sector. It does not determine whether a particular organization, asset, service, contract, facility, or operator is regulated. Confirm those facts with the system owner and competent counsel using current primary sources before making an applicability decision.

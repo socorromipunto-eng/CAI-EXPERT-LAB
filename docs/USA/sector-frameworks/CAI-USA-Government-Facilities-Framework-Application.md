@@ -5,6 +5,28 @@
 **Co-SRMAs in the April 2024 snapshot** DHS and GSA
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
+## GOVF · Continuity of a public service across a building outage
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-government-facilities.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/government_facilities.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Government Services and Facilities — Continuity of a public service across a building outage. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-government-facilities.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No credentials, access changes or relocation. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Badge identifiers, access rosters, office locations and real service receipts.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Tenant service owner + facilities. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Facilities record → tenant continuity board | `site_id`, `facility_window`, `access_window`, `staff_window`, `service_window` | `PREREQUISITE_MISSING` |
+| Temporary roster → service permissions review | `agency_id`, `site_id`, `role_id`, `valid_from`, `valid_until`, `duty_time` | `SHIFT_SCOPE_MISMATCH` |
+| Offline receipts → restored service queue | `docket_rev`, `receipt_token`, `agency_id`, `restored_case_token` | `DOCKET_GAP` |
+
 ## 1. Scope and decision boundary
 
 This profile defines a defensive review scope for the **Government Facilities** sector. It does not determine whether a particular organization, asset, service, contract, facility, or operator is regulated. Confirm those facts with the system owner and competent counsel using current primary sources before making an applicability decision.

@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Defense Industrial Base sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## DIB · Contract-bound information handling and supplier evidence
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-defense-industrial-base.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-defense-industrial-base.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/defense_industrial_base.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Defense Industrial Base — Contract-bound information handling and supplier evidence. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-defense-industrial-base.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. Synthetic tokens only, no data transfer. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Contract documents, controlled information, program names and supplier identities.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Contract lead + information owner. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Contract schedule → scope register | `order_token`, `mod_id`, `category`, `workspace_token`, `valid_from` | `SCOPE_UNRESOLVED` |
+| Supplier register → evidence intake | `role_id`, `package_id`, `category`, `valid_until`, `issuer_id` | `PACKAGE_NOT_AUTHORIZED` |
+| Internal assessment → public summary | `schema_rev`, `field_ids`, `synthetic_canary`, `output_hash` | `REDACTION_FAILED` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Defense Industrial Base sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

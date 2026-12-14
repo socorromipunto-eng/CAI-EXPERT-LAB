@@ -1,5 +1,7 @@
 # CAI-EXPERT-LAB | Rust sector MCP architecture
 
+[16 diagrams and review cases](SECTORS.md) · [Rust calculations](crypto/examples/sector_review/README.md) · [Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
 [Open the 16-sector engineering and Rust index](SECTORS.md)
 
 **Decision record CHG-CAI-MCP-PQC-016 · Revision 0.1 · USA research laboratory · HOLD**

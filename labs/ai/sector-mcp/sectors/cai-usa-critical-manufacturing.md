@@ -12,7 +12,17 @@ A manufacturer needs to determine which serialized units require reinspection af
 
 **Isolation.** Bind the child to `lab_mfg` and its signed deployment. D identity is declared. The fixed root `D/usa/mfg/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/mfg/01/evidence/v1`, `D/usa/mfg/01/receipt/v1` and `D/usa/mfg/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![MFG service, review and evidence paths](../diagrams/cai-usa-critical-manufacturing.svg)
+![Critical Manufacturing — Traceable production after a configuration change. Proposed offline review and evidence flow.](../diagrams/cai-usa-critical-manufacturing.svg)
+
+[Open full diagram](../diagrams/cai-usa-critical-manufacturing.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Critical-Manufacturing-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/critical_manufacturing.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No line changes or product disposition. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Proprietary drawings, real supplier identifiers and production specifications.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### MFG-R01 · Engineering release → digital traveler
 

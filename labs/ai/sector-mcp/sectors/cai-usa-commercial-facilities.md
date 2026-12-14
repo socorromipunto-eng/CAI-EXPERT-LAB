@@ -12,7 +12,17 @@ A mixed-use venue needs a zone-level discrepancy report during a simulated event
 
 **Isolation.** Bind the child to `lab_cf` and its signed deployment. D identity is declared. The fixed root `D/usa/cf/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/cf/01/evidence/v1`, `D/usa/cf/01/receipt/v1` and `D/usa/cf/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![CF service, review and evidence paths](../diagrams/cai-usa-commercial-facilities.svg)
+![Commercial Facilities — Venue occupancy reconciliation during a tenant event. Proposed offline review and evidence flow.](../diagrams/cai-usa-commercial-facilities.svg)
+
+[Open full diagram](../diagrams/cai-usa-commercial-facilities.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Commercial-Facilities-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/commercial_facilities.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No locks, egress or HVAC commands. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Floor plans, entry credentials, tenant identities and live occupancy traces.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### CF-R01 · Ticketing feed → admissions ledger
 

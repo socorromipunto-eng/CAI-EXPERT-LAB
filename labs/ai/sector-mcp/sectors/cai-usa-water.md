@@ -12,7 +12,17 @@ A utility needs to decide which records belong in a drinking-water review and wh
 
 **Isolation.** Bind the child to `lab_water` and its signed deployment. D identity is declared. The fixed root `D/usa/water/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/water/01/evidence/v1`, `D/usa/water/01/receipt/v1` and `D/usa/water/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![WATER service, review and evidence paths](../diagrams/cai-usa-water.svg)
+![Water and Wastewater Systems — Traceable sampling and continuity across two utility services. Proposed offline review and evidence flow.](../diagrams/cai-usa-water.svg)
+
+[Open full diagram](../diagrams/cai-usa-water.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Water-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/water.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No dosing or water-quality clearance. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Utility maps, sampling locations, measured quality values and live service orders.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### WATER-R01 · Sampling calendar → chain of custody
 

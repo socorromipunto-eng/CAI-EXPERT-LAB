@@ -5,6 +5,28 @@
 **NSM-22 profile/SRMA recorded in the current engine:** CISA (DHS)
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
+## IT · Release provenance and tenant isolation in a shared platform
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-information-technology.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-information-technology.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/information_technology.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Information Technology — Release provenance and tenant isolation in a shared platform. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-information-technology.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No deployment or permission changes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Tenant logs, bearer tokens, private source code and real backup inventories.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Release engineering + tenant owner. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Source revision → build attestation | `source_rev`, `builder_id`, `manifest_hash`, `artifact_hash`, `issuer_id` | `BUILD_INPUT_CONFLICT` |
+| Tenant help desk → support summary | `tenant_token`, `scope_rev`, `record_tokens`, `citation_tokens`, `canary` | `TENANT_LEAK_RISK` |
+| Archive inventory → recovery review | `release_id`, `schema_rev`, `expected_hash`, `observed_hash`, `fixture_count` | `RECOVERY_HASH_MISMATCH` |
+
 ## 1. Scope and decision boundary
 
 This profile defines a defensive review scope for the **Information Technology** sector. It does not determine whether a particular organization, asset, service, contract, facility, or operator is regulated. Confirm those facts with the system owner and competent counsel using current primary sources before making an applicability decision.

@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Chemical sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## CHEM · Batch genealogy and disposition
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-chemical.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-chemical.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/chemical.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Chemical — Batch genealogy and disposition. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-chemical.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No recipe, setpoint or material release. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Live instrument tags, actual batch identifiers, recipes and plant settings.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Quality lead + process safety. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Instrument registry → historian extract | `plant_id`, `tag_id`, `cert_id`, `acquired_utc`, `uncertainty_ms`, `valid_from`, `valid_until` | `CERT_INTERVAL_AMBIGUOUS` |
+| Sample intake → laboratory result join | `site_id`, `lot_id`, `specimen_id`, `method_rev`, `basis`, `accession` | `ASSAY_BASIS_CONFLICT` |
+| Recipe history → quality review queue | `batch_start`, `recipe_rev`, `effective_from`, `change_id`, `reviewer_id` | `REVISION_NOT_EFFECTIVE` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Chemical sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

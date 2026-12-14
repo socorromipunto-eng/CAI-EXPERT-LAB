@@ -12,7 +12,17 @@ A public service desk relocates during a fictional building outage. The tenant a
 
 **Isolation.** Bind the child to `lab_govf` and its signed deployment. D identity is declared. The fixed root `D/usa/govf/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/govf/01/evidence/v1`, `D/usa/govf/01/receipt/v1` and `D/usa/govf/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![GOVF service, review and evidence paths](../diagrams/cai-usa-government-facilities.svg)
+![Government Services and Facilities — Continuity of a public service across a building outage. Proposed offline review and evidence flow.](../diagrams/cai-usa-government-facilities.svg)
+
+[Open full diagram](../diagrams/cai-usa-government-facilities.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Government-Facilities-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/government_facilities.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No credentials, access changes or relocation. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Badge identifiers, access rosters, office locations and real service receipts.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### GOVF-R01 · Facilities record → tenant continuity board
 

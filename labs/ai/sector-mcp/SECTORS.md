@@ -1,5 +1,9 @@
 # USA sector laboratory · Engineering and Rust index
 
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Project creator and owner** — Antonio José Socorro Marín. Use fictional inputs only. See the [change record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md) for AI assistance and review scope.
+
 **CHG-CAI-USA16-RUST-003 · Offline laboratory · HOLD for deployment**
 
 Start with a sector below. Each row links the engineering profile, proposed MCP interface, diagram, executable reference calculations and original engine examples. Each module returns three values in the same order as its catalogue. Nominal, exception and recovery are separate synthetic inputs. Results match the Python reference on this fixture set. Domain exercises remain unexecuted.
@@ -36,6 +40,10 @@ A quality engineer must decide which batches need manual investigation after an 
 **Review owners** — Quality lead + process safety. **Limit** — No recipe, setpoint or material release.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Chemical-Framework-Application.md) · [Endpoint design](sectors/cai-usa-chemical.md) · [Diagram](diagrams/cai-usa-chemical.svg) · [Rust source](crypto/examples/sector_review/chemical.rs) · [Sector reference](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.119)
+
+![Chemical — Batch genealogy and disposition. Proposed offline review and evidence flow.](diagrams/cai-usa-chemical.svg)
+
+**Synthetic data only.** Exclude the following from the review package — live instrument tags, actual batch identifiers, recipes and plant settings. [Security and reporting](../../../SECURITY.md)
 
 ### CHEM-R01 · Instrument registry → historian extract
 
@@ -101,6 +109,10 @@ A mixed-use venue needs a zone-level discrepancy report during a simulated event
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Commercial-Facilities-Framework-Application.md) · [Endpoint design](sectors/cai-usa-commercial-facilities.md) · [Diagram](diagrams/cai-usa-commercial-facilities.svg) · [Rust source](crypto/examples/sector_review/commercial_facilities.rs) · [Sector reference](https://www.cisa.gov/sites/default/files/2023-04/nipp-ssp-commercial-facilities-2015-508.pdf#page=12)
 
+![Commercial Facilities — Venue occupancy reconciliation during a tenant event. Proposed offline review and evidence flow.](diagrams/cai-usa-commercial-facilities.svg)
+
+**Synthetic data only.** Exclude the following from the review package — floor plans, entry credentials, tenant identities and live occupancy traces. [Security and reporting](../../../SECURITY.md)
+
 ### CF-R01 · Ticketing feed → admissions ledger
 
 **Failure.** Retries inflate attendance and disguise missing exits.
@@ -164,6 +176,10 @@ A communications provider needs a defensible estimate of service impact when two
 **Review owners** — Network lead + reporting officer. **Limit** — No rerouting or public reporting.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Communications-Framework-Application.md) · [Endpoint design](sectors/cai-usa-communications.md) · [Diagram](diagrams/cai-usa-communications.svg) · [Rust source](crypto/examples/sector_review/communications.rs) · [Sector reference](https://docs.fcc.gov/public/attachments/FCC-23-57A1.pdf)
+
+![Communications — Service-impact attribution across carrier boundaries. Proposed offline review and evidence flow.](diagrams/cai-usa-communications.svg)
+
+**Synthetic data only.** Exclude the following from the review package — subscriber identifiers, precise network locations and customer traffic. [Security and reporting](../../../SECURITY.md)
 
 ### COMMS-R01 · Wholesale ticket → retail inventory
 
@@ -229,6 +245,10 @@ A manufacturer needs to determine which serialized units require reinspection af
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Critical-Manufacturing-Framework-Application.md) · [Endpoint design](sectors/cai-usa-critical-manufacturing.md) · [Diagram](diagrams/cai-usa-critical-manufacturing.svg) · [Rust source](crypto/examples/sector_review/critical_manufacturing.rs) · [Sector reference](https://www.cisa.gov/sites/default/files/2024-06/Critical%20Manufacturing%20SRMA%20Fact%20Sheet%20New%20Template%202June2023_FINAL_508c.pdf)
 
+![Critical Manufacturing — Traceable production after a configuration change. Proposed offline review and evidence flow.](diagrams/cai-usa-critical-manufacturing.svg)
+
+**Synthetic data only.** Exclude the following from the review package — proprietary drawings, real supplier identifiers and production specifications. [Security and reporting](../../../SECURITY.md)
+
 ### MFG-R01 · Engineering release → digital traveler
 
 **Failure.** A work order inherits the current design instead of its released configuration.
@@ -292,6 +312,10 @@ A dam safety engineer needs to know whether a daily condition summary can be com
 **Review owners** — Dam safety engineer + coordinator. **Limit** — No plant commands or public alerts.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Dams-Framework-Application.md) · [Endpoint design](sectors/cai-usa-dams.md) · [Diagram](diagrams/cai-usa-dams.svg) · [Rust source](crypto/examples/sector_review/dams.rs) · [Sector reference](https://www.cisa.gov/sites/default/files/2024-02/dams-sector-overview-fact-sheet-020224_508c.pdf)
+
+![Dams — Observation continuity and emergency-plan readiness. Proposed offline review and evidence flow.](diagrams/cai-usa-dams.svg)
+
+**Synthetic data only.** Exclude the following from the review package — site coordinates, instrument readings, access maps and real emergency contacts. [Security and reporting](../../../SECURITY.md)
 
 ### DAM-R01 · Survey control register → trend worksheet
 
@@ -357,6 +381,10 @@ A contractor must decide whether a synthetic supplier evidence packet can enter 
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Defense-Industrial-Base-Framework-Application.md) · [Endpoint design](sectors/cai-usa-defense-industrial-base.md) · [Diagram](diagrams/cai-usa-defense-industrial-base.svg) · [Rust source](crypto/examples/sector_review/defense_industrial_base.rs) · [Sector reference](https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.)
 
+![Defense Industrial Base — Contract-bound information handling and supplier evidence. Proposed offline review and evidence flow.](diagrams/cai-usa-defense-industrial-base.svg)
+
+**Synthetic data only.** Exclude the following from the review package — contract documents, controlled information, program names and supplier identities. [Security and reporting](../../../SECURITY.md)
+
 ### DIB-R01 · Contract schedule → scope register
 
 **Failure.** An amendment is attributed to every order under a parent agreement.
@@ -420,6 +448,10 @@ A simulated communications center must account for each incident across call int
 **Review owners** — Shift supervisor + receiving agency. **Limit** — No dispatch, emergency calls or locations.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Emergency-Services-Framework-Application.md) · [Endpoint design](sectors/cai-usa-emergency-services.md) · [Diagram](diagrams/cai-usa-emergency-services.svg) · [Rust source](crypto/examples/sector_review/emergency_services.rs) · [Sector reference](https://le.fbi.gov/file-repository/cjis_security_policy_v6-0_20241227.pdf)
+
+![Emergency Services — Emergency incident handover without loss of ownership. Proposed offline review and evidence flow.](diagrams/cai-usa-emergency-services.svg)
+
+**Synthetic data only.** Exclude the following from the review package — caller audio, addresses, patient narratives and live responder positions. [Security and reporting](../../../SECURITY.md)
 
 ### ES-R01 · Call intake → dispatch case correlation
 
@@ -485,6 +517,10 @@ A utility needs a customer-impact worksheet during an exercise. The asset regist
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Energy-Framework-Application.md) · [Endpoint design](sectors/cai-usa-energy.md) · [Diagram](diagrams/cai-usa-energy.svg) · [Rust source](crypto/examples/sector_review/energy.rs) · [Sector reference](https://www.ferc.gov/industries-data/electric/industry-activities/cyber-and-grid-security)
 
+![Energy — Service restoration accounting across operator handoffs. Proposed offline review and evidence flow.](diagrams/cai-usa-energy.svg)
+
+**Synthetic data only.** Exclude the following from the review package — network diagrams, meter identifiers, actual outage data and priority customer lists. [Security and reporting](../../../SECURITY.md)
+
 ### EN-R01 · Topology snapshot → customer impact set
 
 **Failure.** Transferred accounts are counted twice across reporting groups.
@@ -548,6 +584,10 @@ A payments team must account for every instruction between an intake ledger, cle
 **Review owners** — Independent reconciler + treasury. **Limit** — No payments, settlement or account freezes.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Financial-Services-Framework-Application.md) · [Endpoint design](sectors/cai-usa-financial-services.md) · [Diagram](diagrams/cai-usa-financial-services.svg) · [Rust source](crypto/examples/sector_review/financial_services.rs) · [Sector reference](https://home.treasury.gov/system/files/216/Financial-Services-Sector-Risk-Management-Plan.pdf)
+
+![Financial Services — Reconciliation of a payment batch after delayed acknowledgements. Proposed offline review and evidence flow.](diagrams/cai-usa-financial-services.svg)
+
+**Synthetic data only.** Exclude the following from the review package — account numbers, payment messages, beneficiary details and transaction histories. [Security and reporting](../../../SECURITY.md)
 
 ### FIN-R01 · Payment intake → instruction ledger
 
@@ -613,6 +653,10 @@ A distributor needs a lot-specific review list when an upstream record is amende
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Food-and-Agriculture-Framework-Application.md) · [Endpoint design](sectors/cai-usa-food-agriculture.md) · [Diagram](diagrams/cai-usa-food-agriculture.svg) · [Rust source](crypto/examples/sector_review/food_agriculture.rs) · [Sector reference](https://www.fda.gov/food/food-safety-modernization-act-fsma/frequently-asked-questions-fsma)
 
+![Food and Agriculture — Traceability across transformation, distribution and returns. Proposed offline review and evidence flow.](diagrams/cai-usa-food-agriculture.svg)
+
+**Synthetic data only.** Exclude the following from the review package — commercial lot numbers, supplier contracts, vehicle routes and customer lists. [Security and reporting](../../../SECURITY.md)
+
 ### FA-R01 · Receiving log → transformation record
 
 **Failure.** A renamed lot severs upstream-to-downstream traceability.
@@ -676,6 +720,10 @@ A public service desk relocates during a fictional building outage. The tenant a
 **Review owners** — Tenant service owner + facilities. **Limit** — No credentials, access changes or relocation.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Government-Facilities-Framework-Application.md) · [Endpoint design](sectors/cai-usa-government-facilities.md) · [Diagram](diagrams/cai-usa-government-facilities.svg) · [Rust source](crypto/examples/sector_review/government_facilities.rs) · [Sector reference](https://origin-www.gsa.gov/system/files/P100%202024%20Final%20%281%29.pdf)
+
+![Government Services and Facilities — Continuity of a public service across a building outage. Proposed offline review and evidence flow.](diagrams/cai-usa-government-facilities.svg)
+
+**Synthetic data only.** Exclude the following from the review package — badge identifiers, access rosters, office locations and real service receipts. [Security and reporting](../../../SECURITY.md)
 
 ### GOVF-R01 · Facilities record → tenant continuity board
 
@@ -741,6 +789,10 @@ A hospital needs to reconcile synthetic lab results, encounter identifiers and d
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Healthcare-Framework-Application.md) · [Endpoint design](sectors/cai-usa-healthcare.md) · [Diagram](diagrams/cai-usa-healthcare.svg) · [Rust source](crypto/examples/sector_review/healthcare.rs) · [Sector reference](https://hhscyber.hhs.gov/cybersecurity-performance-goals.html)
 
+![Healthcare and Public Health — Clinical information continuity during record-system downtime. Proposed offline review and evidence flow.](diagrams/cai-usa-healthcare.svg)
+
+**Synthetic data only.** Exclude the following from the review package — clinical records, patient or specimen identifiers, free text and actual results. [Security and reporting](../../../SECURITY.md)
+
 ### HPH-R01 · Encounter directory → laboratory inbox
 
 **Failure.** An identical local identifier from another facility joins the wrong encounter.
@@ -804,6 +856,10 @@ A platform team must assess a candidate build and the scope of an associated sup
 **Review owners** — Release engineering + tenant owner. **Limit** — No deployment or permission changes.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Information-Technology-Framework-Application.md) · [Endpoint design](sectors/cai-usa-information-technology.md) · [Diagram](diagrams/cai-usa-information-technology.svg) · [Rust source](crypto/examples/sector_review/information_technology.rs) · [Sector reference](https://csrc.nist.gov/pubs/sp/800/218/final)
+
+![Information Technology — Release provenance and tenant isolation in a shared platform. Proposed offline review and evidence flow.](diagrams/cai-usa-information-technology.svg)
+
+**Synthetic data only.** Exclude the following from the review package — tenant logs, bearer tokens, private source code and real backup inventories. [Security and reporting](../../../SECURITY.md)
 
 ### IT-R01 · Source revision → build attestation
 
@@ -869,6 +925,10 @@ A records custodian prepares a wholly fictitious, non-sensitive training package
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Nuclear-Framework-Application.md) · [Endpoint design](sectors/cai-usa-nuclear.md) · [Diagram](diagrams/cai-usa-nuclear.svg) · [Rust source](crypto/examples/sector_review/nuclear.rs) · [Sector reference](https://www.nrc.gov/facilities-safety/cybersecurity)
 
+![Nuclear Reactors, Materials, and Waste — Independent records review for a simulated assurance package. Proposed offline review and evidence flow.](diagrams/cai-usa-nuclear.svg)
+
+**Synthetic data only.** Exclude the following from the review package — facility records, technical drawings, real qualifications and personnel identities. [Security and reporting](../../../SECURITY.md)
+
 ### NUC-R01 · Document master → training package
 
 **Failure.** The review packet silently substitutes the latest edition for the effective edition.
@@ -933,6 +993,10 @@ A passenger-information team needs to reconcile a rail delay with an accessible 
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Transportation-Framework-Application.md) · [Endpoint design](sectors/cai-usa-transportation.md) · [Diagram](diagrams/cai-usa-transportation.svg) · [Rust source](crypto/examples/sector_review/transportation.rs) · [Sector reference](https://www.tsa.gov/sites/default/files/tsa-security-directive-1580_82-2022-01d-and-memo-508c.pdf)
 
+![Transportation Systems — Passenger continuity across an intermodal transfer. Proposed offline review and evidence flow.](diagrams/cai-usa-transportation.svg)
+
+**Synthetic data only.** Exclude the following from the review package — passenger names, accessibility details, operational routes and vehicle positions. [Security and reporting](../../../SECURITY.md)
+
 ### TRANS-R01 · Operator timetable → journey correlation
 
 **Failure.** Service numbers collide across modes and service days.
@@ -996,6 +1060,10 @@ A utility needs to decide which records belong in a drinking-water review and wh
 **Review owners** — Sampling lead + field supervisor. **Limit** — No dosing or water-quality clearance.
 
 [Application](../../../docs/USA/sector-frameworks/CAI-USA-Water-Framework-Application.md) · [Endpoint design](sectors/cai-usa-water.md) · [Diagram](diagrams/cai-usa-water.svg) · [Rust source](crypto/examples/sector_review/water.rs) · [Sector reference](https://www.epa.gov/waterresilience/awia-section-2013)
+
+![Water and Wastewater Systems — Traceable sampling and continuity across two utility services. Proposed offline review and evidence flow.](diagrams/cai-usa-water.svg)
+
+**Synthetic data only.** Exclude the following from the review package — utility maps, sampling locations, measured quality values and live service orders. [Security and reporting](../../../SECURITY.md)
 
 ### WATER-R01 · Sampling calendar → chain of custody
 

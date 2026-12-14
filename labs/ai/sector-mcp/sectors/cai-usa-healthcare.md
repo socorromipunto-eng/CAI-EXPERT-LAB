@@ -12,7 +12,17 @@ A hospital needs to reconcile synthetic lab results, encounter identifiers and d
 
 **Isolation.** Bind the child to `lab_hph` and its signed deployment. D identity is declared. The fixed root `D/usa/hph/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/hph/01/evidence/v1`, `D/usa/hph/01/receipt/v1` and `D/usa/hph/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![HPH service, review and evidence paths](../diagrams/cai-usa-healthcare.svg)
+![Healthcare and Public Health — Clinical information continuity during record-system downtime. Proposed offline review and evidence flow.](../diagrams/cai-usa-healthcare.svg)
+
+[Open full diagram](../diagrams/cai-usa-healthcare.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Healthcare-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/healthcare.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No patient data, diagnosis or orders. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Clinical records, patient or specimen identifiers, free text and actual results.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### HPH-R01 · Encounter directory → laboratory inbox
 

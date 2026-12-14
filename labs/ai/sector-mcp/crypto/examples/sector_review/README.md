@@ -1,5 +1,7 @@
 # CHG-CAI-USA16-RUST-003 · Offline calculation design
 
+[16 diagrams and review cases](../../../SECTORS.md) · [Rust calculations](README.md) · [Security and reporting](../../../../../../SECURITY.md) · [Authorship and governance](../../../../../../AI-GOVERNANCE.md) · [License](../../../../../../LICENSE.md) · [Confidentiality](../../../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
 ## Contract before implementation
 
 Use the signed PR head 9bcf8e3 as the reference for 48 proposed operations. A local example selects only compiled synthetic observations. No arguments, network, files from callers, persistent keys, external command execution or operating interface. The 16 modules are exercises. They cannot authenticate a user, operate equipment or replace any MCP policy decision.

@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -24,6 +25,36 @@ def require(condition, detail):
 
 def read(path):
     return path.read_text(encoding="utf-8-sig")
+
+
+def check_views(s, doc, sheet, section, svg):
+    """Require an inline view of the right asset, not only a link to the file."""
+    server = s["server"]
+    title = svg.getroot().findtext("{http://www.w3.org/2000/svg}title")
+    require(title == s["title"] + " review architecture", server + " SVG title")
+    for view, body, folder, root in (
+        ("profile", doc, "../../../labs/ai/sector-mcp/", "../../../"),
+        ("design", sheet, "../", "../../../../"),
+        ("index", section, "", "../../../"),
+    ):
+        images = re.findall(r"^!\[[^\]\n]+\]\(([^)\n]+)\)$", body, re.MULTILINE)
+        expected = folder + "diagrams/" + server + ".svg"
+        require(images == [expected], f"{server} {view} inline figure")
+        require(f"]({root}SECURITY.md)" in body, f"{server} {view} policy")
+        example = folder + "crypto/examples/sector_review/" + s["sector"] + ".rs"
+        require(f"]({example})" in body, f"{server} {view} Rust link")
+    for body in (doc, sheet):
+        for token in (
+            "Antonio José Socorro Marín",
+            "Exclude from every fixture",
+            s["forbidden"],
+            "Operational use remains on HOLD",
+        ):
+            require(token in body, server + " disclosure " + token)
+    for op in s["ops"]:
+        line = "| " + op["boundary"] + " | "
+        line += ", ".join(f"`{field}`" for field in op["fields"])
+        require(line + f" | `{op['code']}` |" in doc, op["rid"] + " field map")
 
 
 def observations(rows):
@@ -80,6 +111,8 @@ def main():
     rows = list(csv.DictReader(io.StringIO(read(HERE / "sector-cases.csv"))))
     cases = {r["Test ID"]: r for r in rows}
     require(len(cases) == len(rows) == 144 and len(docs) == 16, "Matrix coverage")
+    index = read(LAB / "SECTORS.md")
+    require((ROOT / "SECURITY.md").is_file(), "Missing security policy")
     seen = set()
     for s in sectors:
         key, server, dep = s["sector"], s["server"], s["deployment"]
@@ -102,6 +135,10 @@ def main():
         require(svg.getroot().tag.endswith("svg"), server)
         (name,) = [n for n, d in docs.items() if "#### " + s["id"] + "-R01" in d]
         doc = docs.pop(name)
+        marker = "\n## " + s["id"] + " · "
+        require(index.count(marker) == 1, key + " index section")
+        section = index.split(marker, 1)[1].split("\n## ", 1)[0]
+        check_views(s, doc, sheet, section, svg)
         require(
             name in sheet
             and server + ".md" in doc
@@ -164,7 +201,7 @@ def main():
         digest, name = line.split("  ", 1)
         require(hashlib.sha256((LAB / name).read_bytes()).hexdigest() == digest, name)
     print(
-        "16 profiles, 32 examples, 48 operation mappings and 144 synthetic checks passed. Domain cases remain NOT RUN."
+        "48 inline figures, 16 profiles, 32 examples, 48 operation mappings and 144 synthetic checks passed. Domain cases remain NOT RUN."
     )
 
 

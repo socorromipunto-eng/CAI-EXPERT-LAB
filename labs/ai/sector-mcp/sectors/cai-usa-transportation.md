@@ -12,7 +12,17 @@ A passenger-information team needs to reconcile a rail delay with an accessible 
 
 **Isolation.** Bind the child to `lab_trans` and its signed deployment. D identity is declared. The fixed root `D/usa/trans/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/trans/01/evidence/v1`, `D/usa/trans/01/receipt/v1` and `D/usa/trans/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![TRANS service, review and evidence paths](../diagrams/cai-usa-transportation.svg)
+![Transportation Systems — Passenger continuity across an intermodal transfer. Proposed offline review and evidence flow.](../diagrams/cai-usa-transportation.svg)
+
+[Open full diagram](../diagrams/cai-usa-transportation.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Transportation-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/transportation.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No movement commands or public notices. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Passenger names, accessibility details, operational routes and vehicle positions.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### TRANS-R01 · Operator timetable → journey correlation
 

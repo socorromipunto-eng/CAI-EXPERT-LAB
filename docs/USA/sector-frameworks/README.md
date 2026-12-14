@@ -1,5 +1,7 @@
 # CAI-USA Sector Framework Application
 
+[16 diagrams and review cases](../../../labs/ai/sector-mcp/SECTORS.md) · [Rust calculations](../../../labs/ai/sector-mcp/crypto/examples/sector_review/README.md) · [Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
 Cybersecurity Artificial Intelligence Framework – Sector Framework Application (USA)
 Version 0.1 (Draft)
 

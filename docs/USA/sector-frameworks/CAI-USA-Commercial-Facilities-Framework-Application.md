@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Commercial Facilities sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## CF · Venue occupancy reconciliation during a tenant event
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-commercial-facilities.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-commercial-facilities.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/commercial_facilities.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Commercial Facilities — Venue occupancy reconciliation during a tenant event. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-commercial-facilities.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No locks, egress or HVAC commands. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Floor plans, entry credentials, tenant identities and live occupancy traces.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Venue duty lead + facilities. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Ticketing feed → admissions ledger | `event_id`, `reader_id`, `tx_id`, `direction`, `opening_count`, `window_id` | `SCAN_DIRECTION_CONFLICT` |
+| Tenant floor map → building dashboard | `layout_rev`, `zone_id`, `counter_id`, `effective_from`, `coverage` | `COUNTER_OVERLAP` |
+| Contractor calendar → maintenance review | `work_id`, `zone_id`, `start_utc`, `end_utc`, `event_rev`, `buffer_min` | `OCCUPIED_WINDOW` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Commercial Facilities sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

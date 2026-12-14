@@ -12,7 +12,17 @@ A contractor must decide whether a synthetic supplier evidence packet can enter 
 
 **Isolation.** Bind the child to `lab_dib` and its signed deployment. D identity is declared. The fixed root `D/usa/dib/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/dib/01/evidence/v1`, `D/usa/dib/01/receipt/v1` and `D/usa/dib/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![DIB service, review and evidence paths](../diagrams/cai-usa-defense-industrial-base.svg)
+![Defense Industrial Base — Contract-bound information handling and supplier evidence. Proposed offline review and evidence flow.](../diagrams/cai-usa-defense-industrial-base.svg)
+
+[Open full diagram](../diagrams/cai-usa-defense-industrial-base.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Defense-Industrial-Base-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/defense_industrial_base.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. Synthetic tokens only, no data transfer. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Contract documents, controlled information, program names and supplier identities.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### DIB-R01 · Contract schedule → scope register
 

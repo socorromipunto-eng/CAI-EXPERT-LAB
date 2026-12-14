@@ -1,6 +1,8 @@
 # CHG-CAI-PR5-002 | Laboratory verification plan
 
-The controlled inputs are the signed PR #5 tree at 7c88540e6e16c7692b844315db0bcce2a6feafbe, the 16 application documents, 32 engine examples, proposed operation catalogue and 144 worksheets. This change separates the checks below so a successful calculation cannot count as approval.
+[16 diagrams and review cases](../SECTORS.md) · [Rust calculations](../crypto/examples/sector_review/README.md) · [Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+The original controlled inputs included the signed PR #5 tree at 7c88540e6e16c7692b844315db0bcce2a6feafbe, the 16 application documents, 32 engine examples, proposed operation catalogue and 144 worksheets. This change separates the checks below so a successful calculation cannot count as approval.
 
 | Layer | Required observation | Stop condition |
 |---|---|---|
@@ -28,4 +30,4 @@ The computation cost for the small fixtures is bounded by their fixed input size
 
 ## Reproduction and historical inputs
 
-The profile table compares LF-normalized documents in 7c88540 with this candidate. The sources.sha256 file preserves the historical input digests recorded by the original design at 9428e9e. Its usa_sectors.py entry deliberately predates the agency correction. SHA256SUMS.txt covers the current sector lab except the manifest itself. Compare it with a signed Git tree before relying on its contents. Run the G13 package check from a fresh checkout so the specified line endings take effect.
+The profile table compares LF-normalized documents in c4579de43c863b76c4c2de77d9f881c7668f746f with CHG-CAI-USA16-VISIBILITY-004. Each sector must display the correct diagram in its profile, design sheet and index section. The root security policy must be reachable from each view. The sources.sha256 file preserves the historical input digests recorded by the original design at 9428e9e. Its usa_sectors.py entry deliberately predates the agency correction. SHA256SUMS.txt covers the current sector lab except the manifest itself. Compare it with a signed Git tree before relying on its contents. Run the G13 package check from a fresh checkout so the specified line endings take effect.

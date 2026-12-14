@@ -1,5 +1,7 @@
 # CHG-CAI-CRYPTO-LAB-001 | In-memory primitive integration
 
+[16 diagrams and review cases](../SECTORS.md) · [Rust calculations](examples/sector_review/README.md) · [Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
 **Decision — laboratory only. HOLD for archive export, MCP integration and deployment.**
 
 ## Design before code

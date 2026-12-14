@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Dams sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## DAM · Observation continuity and emergency-plan readiness
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-dams.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-dams.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/dams.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Dams — Observation continuity and emergency-plan readiness. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-dams.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No plant commands or public alerts. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Site coordinates, instrument readings, access maps and real emergency contacts.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Dam safety engineer + coordinator. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Survey control register → trend worksheet | `station_id`, `datum`, `unit`, `observation_time`, `level_mm`, `transform_rev` | `DATUM_UNKNOWN` |
+| Instrument summary → inspection register | `station_id`, `source_root`, `chain_id`, `inspection_id`, `observed_utc` | `ORIGINS_DEPENDENT` |
+| Emergency plan registry → exercise roster | `plan_rev`, `exercise_id`, `required_role`, `ack_rev`, `ack_time` | `PLAN_ACK_STALE` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Dams sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

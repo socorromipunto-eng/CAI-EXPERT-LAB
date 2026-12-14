@@ -12,7 +12,17 @@ A records custodian prepares a wholly fictitious, non-sensitive training package
 
 **Isolation.** Bind the child to `lab_nuc` and its signed deployment. D identity is declared. The fixed root `D/usa/nuc/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/nuc/01/evidence/v1`, `D/usa/nuc/01/receipt/v1` and `D/usa/nuc/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![NUC service, review and evidence paths](../diagrams/cai-usa-nuclear.svg)
+![Nuclear Reactors, Materials, and Waste — Independent records review for a simulated assurance package. Proposed offline review and evidence flow.](../diagrams/cai-usa-nuclear.svg)
+
+[Open full diagram](../diagrams/cai-usa-nuclear.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Nuclear-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/nuclear.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. Fictional records only, no facility data. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Facility records, technical drawings, real qualifications and personnel identities.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### NUC-R01 · Document master → training package
 

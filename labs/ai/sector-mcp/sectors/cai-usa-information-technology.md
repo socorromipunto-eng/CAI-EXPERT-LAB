@@ -12,7 +12,17 @@ A platform team must assess a candidate build and the scope of an associated sup
 
 **Isolation.** Bind the child to `lab_it` and its signed deployment. D identity is declared. The fixed root `D/usa/it/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/it/01/evidence/v1`, `D/usa/it/01/receipt/v1` and `D/usa/it/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![IT service, review and evidence paths](../diagrams/cai-usa-information-technology.svg)
+![Information Technology — Release provenance and tenant isolation in a shared platform. Proposed offline review and evidence flow.](../diagrams/cai-usa-information-technology.svg)
+
+[Open full diagram](../diagrams/cai-usa-information-technology.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Information-Technology-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/information_technology.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No deployment or permission changes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Tenant logs, bearer tokens, private source code and real backup inventories.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### IT-R01 · Source revision → build attestation
 

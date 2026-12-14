@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Energy sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## EN · Service restoration accounting across operator handoffs
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-energy.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-energy.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/energy.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Energy — Service restoration accounting across operator handoffs. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-energy.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No switching or supply changes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Network diagrams, meter identifiers, actual outage data and priority customer lists.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Duty operator + continuity lead. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Topology snapshot → customer impact set | `snapshot_id`, `effective_utc`, `group_id`, `point_token`, `affected` | `TOPOLOGY_MISMATCH` |
+| Interruption ledger → duration report | `point_token`, `event_id`, `start_min`, `end_min`, `time_origin` | `INTERVAL_OPEN` |
+| Priority service register → recovery board | `endpoint_token`, `supply_class`, `verification_time`, `observer_id` | `SOURCE_UNCONFIRMED` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Energy sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

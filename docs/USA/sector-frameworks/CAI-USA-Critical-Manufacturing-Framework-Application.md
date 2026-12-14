@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Critical Manufacturing sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## MFG · Traceable production after a configuration change
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-critical-manufacturing.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-critical-manufacturing.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/critical_manufacturing.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Critical Manufacturing — Traceable production after a configuration change. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-critical-manufacturing.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No line changes or product disposition. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Proprietary drawings, real supplier identifiers and production specifications.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Manufacturing quality + engineering. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Engineering release → digital traveler | `serial_range`, `drawing_rev`, `package_hash`, `release_utc`, `deviation_id` | `TRAVELER_MISMATCH` |
+| Supplier lot register → production genealogy | `parent_lot`, `child_lot`, `serial_id`, `attestation_id` | `GENEALOGY_INCOMPLETE` |
+| Metrology export → quality worksheet | `gauge_id`, `reading_um`, `uncertainty_um`, `spec_min_um`, `spec_max_um` | `INDETERMINATE_MEASURE` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Critical Manufacturing sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

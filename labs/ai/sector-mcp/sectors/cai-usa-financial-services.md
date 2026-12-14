@@ -12,7 +12,17 @@ A payments team must account for every instruction between an intake ledger, cle
 
 **Isolation.** Bind the child to `lab_fin` and its signed deployment. D identity is declared. The fixed root `D/usa/fin/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/fin/01/evidence/v1`, `D/usa/fin/01/receipt/v1` and `D/usa/fin/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![FIN service, review and evidence paths](../diagrams/cai-usa-financial-services.svg)
+![Financial Services — Reconciliation of a payment batch after delayed acknowledgements. Proposed offline review and evidence flow.](../diagrams/cai-usa-financial-services.svg)
+
+[Open full diagram](../diagrams/cai-usa-financial-services.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Financial-Services-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/financial_services.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No payments, settlement or account freezes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Account numbers, payment messages, beneficiary details and transaction histories.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### FIN-R01 · Payment intake → instruction ledger
 

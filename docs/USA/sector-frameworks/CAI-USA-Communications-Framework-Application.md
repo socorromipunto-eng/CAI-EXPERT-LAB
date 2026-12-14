@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Communications sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## COMMS · Service-impact attribution across carrier boundaries
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-communications.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-communications.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/communications.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Communications — Service-impact attribution across carrier boundaries. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-communications.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No rerouting or public reporting. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Subscriber identifiers, precise network locations and customer traffic.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Network lead + reporting officer. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Wholesale ticket → retail inventory | `provider_id`, `alias`, `service_id`, `valid_time`, `incident_id` | `ALIAS_UNRESOLVED` |
+| Availability probes → duration worksheet | `service_id`, `probe_id`, `time_utc`, `result`, `clock_origin` | `RESTORATION_UNBOUNDED` |
+| Service dependency map → incident review | `ticket_id`, `endpoint_token`, `service_class`, `probe_proof` | `ENDPOINT_UNCONFIRMED` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Communications sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

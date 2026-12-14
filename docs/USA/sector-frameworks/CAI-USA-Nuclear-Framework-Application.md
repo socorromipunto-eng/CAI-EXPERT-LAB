@@ -5,6 +5,28 @@
 **NSM-22 profile/SRMA recorded in the current engine:** CISA (DHS), with nuclear safety and security authorities determined by facility and activity
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
+## NUC · Independent records review for a simulated assurance package
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-nuclear.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-nuclear.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/nuclear.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Nuclear Reactors, Materials, and Waste — Independent records review for a simulated assurance package. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-nuclear.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. Fictional records only, no facility data. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Facility records, technical drawings, real qualifications and personnel identities.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Records custodian + independent QA. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Document master → training package | `exercise_id`, `event_utc`, `document_token`, `edition`, `effective_utc` | `EDITION_NOT_EFFECTIVE` |
+| Qualification roster → review assignment | `author_token`, `reviewer_token`, `discipline`, `valid_until`, `review_utc` | `SELF_REVIEW_CONFLICT` |
+| Evidence inventory → completeness statement | `manifest_rev`, `required_ids`, `supplied_ids`, `withdrawal_ids` | `RECORD_WITHDRAWN` |
+
 ## 1. Scope and decision boundary
 
 This profile defines a defensive review scope for the **Nuclear Reactors, Materials, and Waste** sector. It does not determine whether a particular organization, asset, service, contract, facility, or operator is regulated. Confirm those facts with the system owner and competent counsel using current primary sources before making an applicability decision.

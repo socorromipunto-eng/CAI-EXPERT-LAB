@@ -5,6 +5,28 @@
 **NSM-22 profile/SRMA recorded in the current engine:** Department of Health and Human Services
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
+## HPH · Clinical information continuity during record-system downtime
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-healthcare.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-healthcare.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/healthcare.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Healthcare and Public Health — Clinical information continuity during record-system downtime. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-healthcare.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No patient data, diagnosis or orders. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Clinical records, patient or specimen identifiers, free text and actual results.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Records steward + clinical lead. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Encounter directory → laboratory inbox | `issuer_id`, `patient_token`, `encounter_token`, `accession_token` | `ENCOUNTER_AMBIGUOUS` |
+| Result history → review worksheet | `report_token`, `result_rev`, `previous_rev`, `status`, `lab_id` | `PREDECESSOR_MISSING` |
+| Downtime forms → restored work queue | `form_token`, `task_token`, `encounter_token`, `receiving_role`, `ack_time` | `HANDOVER_PENDING` |
+
 ## 1. Scope and decision boundary
 
 This profile defines a defensive review scope for the **Healthcare and Public Health** sector. It does not determine whether a particular organization, asset, service, contract, facility, or operator is regulated. Confirm those facts with the system owner and competent counsel using current primary sources before making an applicability decision.

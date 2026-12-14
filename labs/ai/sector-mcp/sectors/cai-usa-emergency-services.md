@@ -12,7 +12,17 @@ A simulated communications center must account for each incident across call int
 
 **Isolation.** Bind the child to `lab_es` and its signed deployment. D identity is declared. The fixed root `D/usa/es/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/es/01/evidence/v1`, `D/usa/es/01/receipt/v1` and `D/usa/es/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![ES service, review and evidence paths](../diagrams/cai-usa-emergency-services.svg)
+![Emergency Services — Emergency incident handover without loss of ownership. Proposed offline review and evidence flow.](../diagrams/cai-usa-emergency-services.svg)
+
+[Open full diagram](../diagrams/cai-usa-emergency-services.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Emergency-Services-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/emergency_services.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No dispatch, emergency calls or locations. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Caller audio, addresses, patient narratives and live responder positions.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### ES-R01 · Call intake → dispatch case correlation
 

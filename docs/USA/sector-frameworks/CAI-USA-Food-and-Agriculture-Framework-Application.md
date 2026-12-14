@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Food and Agriculture sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## FA · Traceability across transformation, distribution and returns
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-food-agriculture.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-food-agriculture.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/food_agriculture.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Food and Agriculture — Traceability across transformation, distribution and returns. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-food-agriculture.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No product release, recall or disposal. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Commercial lot numbers, supplier contracts, vehicle routes and customer lists.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Traceability lead + quality. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Receiving log → transformation record | `site_id`, `source_lot`, `transform_id`, `output_lot`, `manifest_id` | `LOT_LINK_MISSING` |
+| Packing ledger → distribution balance | `pack_rev`, `cases`, `units_per_case`, `shipped`, `retained`, `adjustment` | `PACK_VERSION_CONFLICT` |
+| Carrier record → custody review | `shipment_id`, `expected_intervals`, `interval_id`, `logger_token` | `INTERVAL_GAP` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Food and Agriculture sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.

@@ -5,6 +5,28 @@
 **NSM-22 profile/SRMA recorded in the current engine:** Environmental Protection Agency
 **Review date:** 2026-11-26 (source snapshot date; sector-specific legal applicability not independently determined)
 
+## WATER · Traceable sampling and continuity across two utility services
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-water.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-water.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/water.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Water and Wastewater Systems — Traceable sampling and continuity across two utility services. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-water.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No dosing or water-quality clearance. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Utility maps, sampling locations, measured quality values and live service orders.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Sampling lead + field supervisor. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Sampling calendar → chain of custody | `utility_id`, `service`, `station_id`, `window_id`, `accession_token` | `SERVICE_MISMATCH` |
+| Laboratory export → amended observation view | `sample_id`, `analyte`, `basis`, `units`, `qualifier`, `revision`, `magnitude` | `QUALIFIER_CONFLICT` |
+| Maintenance closure → service continuity report | `area_id`, `order_id`, `completion_time`, `observation_time`, `observer` | `PREMATURE_CONFIRMATION` |
+
 ## 1. Scope and decision boundary
 
 This profile defines a defensive review scope for the **Water and Wastewater Systems** sector. It does not determine whether a particular organization, asset, service, contract, facility, or operator is regulated. Confirm those facts with the system owner and competent counsel using current primary sources before making an applicability decision.

@@ -12,7 +12,17 @@ A distributor needs a lot-specific review list when an upstream record is amende
 
 **Isolation.** Bind the child to `lab_fa` and its signed deployment. D identity is declared. The fixed root `D/usa/fa/01` separates the registry, journal and export inventory. Provision distinct checkpoint, receipt and recovery identities under `D/usa/fa/01/evidence/v1`, `D/usa/fa/01/receipt/v1` and `D/usa/fa/01/kem/v1`. These labels are design references, never secret values or a substitute for provider permissions.
 
-![FA service, review and evidence paths](../diagrams/cai-usa-food-agriculture.svg)
+![Food and Agriculture — Traceability across transformation, distribution and returns. Proposed offline review and evidence flow.](../diagrams/cai-usa-food-agriculture.svg)
+
+[Open full diagram](../diagrams/cai-usa-food-agriculture.svg) · [Sector profile](../../../../docs/USA/sector-frameworks/CAI-USA-Food-and-Agriculture-Framework-Application.md) · [Rust example](../crypto/examples/sector_review/food_agriculture.rs)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No product release, recall or disposal. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Commercial lot numbers, supplier contracts, vehicle routes and customer lists.
+
+[Security and reporting](../../../../SECURITY.md) · [Authorship and governance](../../../../AI-GOVERNANCE.md) · [License](../../../../LICENSE.md) · [Confidentiality](../../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
 
 ### FA-R01 · Receiving log → transformation record
 

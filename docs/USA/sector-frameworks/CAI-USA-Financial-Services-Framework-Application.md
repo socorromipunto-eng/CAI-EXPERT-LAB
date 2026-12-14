@@ -15,6 +15,28 @@ The normative language of CAI-EXPERT-LAB documentation is English.
 This document maps the cybersecurity frameworks that apply to the U.S. Financial Services sector and the decision-time controls CAI adds to them.
 It does not assert compliance, certification, accreditation, or regulatory approval.
 
+## FIN · Reconciliation of a payment batch after delayed acknowledgements
+
+[Open full diagram](../../../labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg) · [MCP design](../../../labs/ai/sector-mcp/sectors/cai-usa-financial-services.md) · [Rust example](../../../labs/ai/sector-mcp/crypto/examples/sector_review/financial_services.rs) · [All sector cases](../../../labs/ai/sector-mcp/SECTORS.md)
+
+![Financial Services — Reconciliation of a payment batch after delayed acknowledgements. Proposed offline review and evidence flow.](../../../labs/ai/sector-mcp/diagrams/cai-usa-financial-services.svg)
+
+**Project creator and owner** — Antonio José Socorro Marín. [AI assistance and review record](../../../audits/CHG-CAI-USA16-VISIBILITY-004.md).
+
+**Offline laboratory only.** Use synthetic records. No payments, settlement or account freezes. The diagram describes a proposed interface. It grants no authority to deploy or act. Operational use remains on HOLD.
+
+**Exclude from every fixture, report and screenshot** — Account numbers, payment messages, beneficiary details and transaction histories.
+
+[Security and reporting](../../../SECURITY.md) · [Authorship and governance](../../../AI-GOVERNANCE.md) · [License](../../../LICENSE.md) · [Confidentiality](../../../legal/CAI-Confidentiality-and-Disclosure-Rules.md)
+
+**Review responsibility** — Independent reconciler + treasury. Keep exceptions with the original observation and a separate recovery record. The field names below describe the proposed data contract. The Rust example exercises a subset.
+
+| Review boundary | Synthetic fields | Exception to retain |
+|---|---|---|
+| Payment intake → instruction ledger | `issuer_id`, `idempotency_id`, `minor_units`, `currency`, `payee_token` | `RETRY_CONFLICT` |
+| Clearing file → reconciliation worksheet | `value_date`, `currency`, `input_minor`, `posted_minor`, `rejected_minor` | `CURRENCY_BREAK` |
+| Settlement status → exception closure | `instruction_id`, `rail_id`, `ack_kind`, `status`, `preparer`, `checker` | `FINALITY_UNPROVEN` |
+
 ## 1. Purpose
 
 This document states which cybersecurity frameworks apply to the Financial Services sector in the United States as of 2026-10-16, and what CAI adds at decision time: the governance of operational actions, including actions proposed by AI systems, before they are executed. It complements the frozen sector profile in docs/USA/sectors and does not modify it. Method, status values and the cross-sector baseline are in README.md of this directory.
