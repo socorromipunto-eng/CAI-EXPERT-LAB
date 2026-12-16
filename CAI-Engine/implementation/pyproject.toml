@@ -24,7 +24,8 @@ dependencies = []
 
 [project.optional-dependencies]
 mcp = ["mcp>=2"]
-test = ["pytest"]
+test = ["pytest", "cryptography==50.0.0"]
+secure = ["cryptography==50.0.0"]
 
 [project.scripts]
 cai-engine = "cai_engine.cli:main"

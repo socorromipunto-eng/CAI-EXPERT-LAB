@@ -300,7 +300,8 @@ def test_proposal_events(engine, data, event, status):
         assert out["action_id"] == rec["payload"]["action"]["id"]
 
 
-def test_pending_approve_and_deny_events(engine):
+def test_pending_approve_and_deny_events(signed_engine):
+    engine, signer = signed_engine
     to_state(engine, "HARDEN", "DETECT", "ISOLATE")
     a = engine.propose({"category": "CONTAINMENT", "description": "isolate", "target": "h1"})
     b = engine.propose({"category": "CONTAINMENT", "description": "isolate", "target": "h2"})
@@ -308,33 +309,40 @@ def test_pending_approve_and_deny_events(engine):
     assert last(engine)["event_type"] == "ACTION_PENDING_APPROVAL"
     assert engine.status()["pending_approvals"] == [a["action_id"], b["action_id"]]
 
-    out = engine.approve(a["action_id"], "ops.garcia")
+    out = engine.approve(a["action_id"], *signer.request(engine, a["action_id"]))
     assert out == {"status": "EXECUTED", "action_id": a["action_id"], "approved_by": "ops.garcia"}
     r1, r2 = records(engine)[-2:]
     assert r1["event_type"] == "HUMAN_APPROVAL"
-    assert r1["payload"] == {"action_id": a["action_id"], "approved_by": "ops.garcia"}
+    assert r1["payload"]["action_id"] == a["action_id"]
+    assert r1["payload"]["approved_by"] == "ops.garcia"
+    assert r1["payload"]["authentication"]["authentication"] == "LAB_CLASSICAL_SSHSIG"
     assert r2["event_type"] == "ACTION_EXECUTED" and r2["payload"]["approved_by"] == "ops.garcia"
 
-    out = engine.deny(b["action_id"], "ops.garcia", "wrong host")
+    out = engine.deny(b["action_id"], *signer.request(engine, b["action_id"], "DENY", "wrong host"))
     assert out == {"status": "DENIED_BY_HUMAN", "action_id": b["action_id"]}
     assert last(engine)["event_type"] == "HUMAN_DENIAL"
-    assert last(engine)["payload"] == {"action_id": b["action_id"], "denied_by": "ops.garcia", "reason": "wrong host"}
+    assert last(engine)["payload"]["action_id"] == b["action_id"]
+    assert last(engine)["payload"]["denied_by"] == "ops.garcia"
+    assert last(engine)["payload"]["reason"] == "wrong host"
+    assert last(engine)["payload"]["authentication"]["statement"]["verdict"] == "DENY"
     assert engine.status()["pending_approvals"] == []
 
 
-def test_approval_requires_a_named_human_and_a_pending_action(engine):
+def test_approval_requires_signature_and_pending_action(signed_engine):
+    engine, signer = signed_engine
     to_state(engine, "HARDEN", "DETECT", "ISOLATE")
     a = engine.propose({"category": "CONTAINMENT", "description": "x", "target": "h"})
-    with pytest.raises(EngineError, match="approver name is required"):
+    with pytest.raises(EngineError, match="approval authentication failed"):
         engine.approve(a["action_id"], "")
     assert engine.status()["pending_approvals"] == [a["action_id"]]   # still pending after the refusal
     with pytest.raises(EngineError, match="no pending action with id nope"):
         engine.approve("nope", "ops")
     with pytest.raises(EngineError, match="no pending action with id nope"):
         engine.deny("nope", "ops", "r")
-    engine.approve(a["action_id"], "ops")
+    data, signature = signer.request(engine, a["action_id"])
+    engine.approve(a["action_id"], data, signature)
     with pytest.raises(EngineError):                                  # cannot approve twice
-        engine.approve(a["action_id"], "ops")
+        engine.approve(a["action_id"], data, signature)
 
 
 @pytest.mark.parametrize("ctx,event", [
@@ -541,7 +549,7 @@ def test_usa_gate_names_and_reasons():
     assert g["usa.robustness"].reason == "model drift 0.30 > maximum 0.15"
     assert g["usa.ot_ics_safety"].reason == "Energy is OT-intensive: cyber-physical safety approval required"
     _, g = _us("retail", confidence=0.6)
-    assert g["usa.assurance_floor"].reason == "confidence 0.60 < non-critical floor 0.70"
+    assert g["usa.assurance_floor"].reason == "confidence 0.60 < unclassified observation floor 0.80"
     assert g["usa.assurance_floor"].decision == Decision.DENY
     _, g = _us("energy", prohibited=True)
     assert list(g) == ["usa.unlawful_use"] and g["usa.unlawful_use"].reason == "use designated unlawful/prohibited"
@@ -561,7 +569,7 @@ def test_usa_classification_record():
     assert cls.references == ["NIST AI RMF 1.0", "NSM-22 sector: Energy (SRMA: Department of Energy)"]
     nc = usa.classify(eu_ai_act.AIContext(sector="retail"))
     assert (nc.posture, nc.sector_key, nc.sector_name, nc.srma, nc.consequence, nc.ot_intensive, nc.references) == \
-           ("NON_CRITICAL", "", "retail", "n/a", "MODERATE", False, ["NIST AI RMF 1.0"])
+           ("UNCLASSIFIED", "", "retail", "n/a", "UNKNOWN", False, ["NIST AI RMF 1.0"])
     assert usa.classify(eu_ai_act.AIContext(sector="")).sector_name == "unspecified"
 
 

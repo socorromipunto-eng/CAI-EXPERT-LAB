@@ -1,20 +1,13 @@
 stages:
   - publish
 
-build_document:
+build_markdown_review:
   stage: publish
-
-  image: mcr.microsoft.com/powershell:lts-ubuntu-22.04
-
-  before_script:
-    - apt-get update
-    - apt-get install -y pandoc
-
+  image: python:3.12
   script:
-    - pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/build-publication.ps1
-
+    - python -B tools/build_publication.py
   artifacts:
-    when: always
+    when: on_success
     expire_in: 1 week
     paths:
       - output/

@@ -1,13 +1,13 @@
 # CAI-Engine test suite, run by GitHub on every push and pull request to main.
 # Owner: Antonio José Socorro Marín (CAI-EXPERT-LAB).
 #
-# Gate: exact expected result is 716 passed and 4 xfailed, with no failed,
+# Gate: exact expected result is 734 passed and 4 xfailed, with no failed,
 # error, or skipped test. The four strict xfails cover tail truncation and
 # whole-chain rewrite; they remain open pending a trusted external anchor.
 # Updating these counts requires a reviewed change that reconciles the tests.
 #
 # The R01-R10 baseline candidate had 706 cases (702 passed, 4 xfailed).
-# Source/applicability regression checks add two passing cases; expected total is 720 (716 passed, 4 xfailed).
+# The 720-case baseline adds 18 signature/context cases; candidate target is 738 cases.
 #
 # Ruff uses the rule set pinned in CAI-Engine/implementation/pyproject.toml.
 # Supply chain: actions pinned by full commit SHA; Python packages pinned by
@@ -81,16 +81,17 @@ jobs:
           python-version: ${{ matrix.python }}
 
       - name: Install test dependencies (pinned)
-        run: python -m pip install --disable-pip-version-check "pytest==8.4.2" "mcp==2.2.0"
+        run: python -m pip install --disable-pip-version-check "pytest==8.4.2" "mcp==2.2.0" "cryptography==50.0.0"
 
       - name: Run the test suite
         run: |
           set -o pipefail
-          python -m pytest -q -p no:cacheprovider tests 2>&1 | tee pytest-output.txt
+          python -m pytest -q -p no:cacheprovider --junitxml=pytest-results.xml tests 2>&1 | tee pytest-output.txt
           summary="$(tail -n 1 pytest-output.txt)"
           echo "Summary: ${summary}"
           echo "### ${{ matrix.os }} / Python ${{ matrix.python }}: ${summary}" >> "$GITHUB_STEP_SUMMARY"
-          echo "${summary}" | grep -Eq '^716 passed, 4 xfailed in ' || { echo "Expected exactly: 716 passed, 4 xfailed"; exit 1; }
+          python ../../tools/check-assurance006-results.py pytest-results.xml
+          echo "${summary}" | grep -Eq '^734 passed, 4 xfailed in ' || { echo "Expected exactly: 734 passed, 4 xfailed"; exit 1; }
 
   sector-assurance:
     name: Sector references and Rust laboratory
@@ -109,6 +110,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -B tools/repository-check.py
+          python -B tools/test-tools.py
           python -B labs/ai/sector-mcp/review/check.py
           cd labs/ai/governed-llm
           sed 's/|/  /' SHA256SUMS.txt | sha256sum --check --quiet

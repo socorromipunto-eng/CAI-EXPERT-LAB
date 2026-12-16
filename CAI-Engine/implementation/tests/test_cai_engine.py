@@ -194,13 +194,13 @@ def test_usa_energy_below_floor_blocked(engine):
     assert out["status"] == "BLOCKED"  # 0.92 < 0.95 catastrophic floor
 
 
-def test_usa_noncritical_executed(engine):
+def test_usa_unclassified_observation_executed(engine):
     p = {"ai": {"confidence": 0.85, "explanation": "ok", "explainable": True,
                 "provenance": "p", "drift_score": 0.02},
          "context": {"sector": "corporate_it"},
          "action": {"category": "OBSERVE", "description": "x"}, "jurisdiction": "USA"}
     out = _ga(engine).govern(p)
-    assert out["regulatory"]["label"] == "NON_CRITICAL"
+    assert out["regulatory"]["label"] == "UNCLASSIFIED"
     assert out["status"] == "EXECUTED"
 
 
@@ -215,16 +215,17 @@ def test_jurisdiction_override(engine):
 # --------------------------------------------------------------------------
 # Human approval flow
 # --------------------------------------------------------------------------
-def test_human_approval_executes_pending(engine):
+def test_human_approval_executes_pending(signed_engine):
+    engine, signer = signed_engine
     p = {"ai": {"confidence": 0.96, "explanation": "ok", "explainable": True,
                 "provenance": "p", "drift_score": 0.03},
          "context": {"sector": "energy", "safety_component": True},
          "action": {"category": "OBSERVE", "description": "x"}, "jurisdiction": "USA"}
     out = _ga(engine).govern(p)
     aid = out["action_id"]
-    res = engine.approve(aid, "Antonio Socorro")
+    res = engine.approve(aid, *signer.request(engine, aid))
     assert res["status"] == "EXECUTED"
-    assert res["approved_by"] == "Antonio Socorro"
+    assert res["approved_by"] == "ops.garcia"
 
 
 def test_approve_requires_approver(engine):

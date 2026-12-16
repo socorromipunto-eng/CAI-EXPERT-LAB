@@ -16,9 +16,11 @@ import json
 import os
 import tempfile
 import time
+import uuid
 from contextlib import suppress
 from dataclasses import asdict
 
+from . import approval
 from .core import (
     ENTRY_CONDITIONS,
     INITIAL_STATE,
@@ -77,13 +79,15 @@ class CAIEngine:
 
     def __init__(self, home: str = "cai_runtime", *, approval_ttl_seconds: float = DEFAULT_APPROVAL_TTL_SECONDS,
                  telemetry_max_age_seconds: float = DEFAULT_TELEMETRY_MAX_AGE_SECONDS,
-                 telemetry_future_skew_seconds: float = DEFAULT_TELEMETRY_FUTURE_SKEW_SECONDS):
+                 telemetry_future_skew_seconds: float = DEFAULT_TELEMETRY_FUTURE_SKEW_SECONDS,
+                 approval_registry: str | None = None):
         for name, value in (("approval_ttl_seconds", approval_ttl_seconds),
                             ("telemetry_max_age_seconds", telemetry_max_age_seconds),
                             ("telemetry_future_skew_seconds", telemetry_future_skew_seconds)):
             if not is_finite_number(value) or value <= 0:
                 raise ValueError(f"{name} must be a finite positive number")
         self.home = home
+        self.approval_registry = approval_registry
         self.approval_ttl_seconds = float(approval_ttl_seconds)
         self.telemetry_max_age_seconds = float(telemetry_max_age_seconds)
         self.telemetry_future_skew_seconds = float(telemetry_future_skew_seconds)
@@ -244,7 +248,14 @@ class CAIEngine:
             raise EngineError("runtime artifacts already exist; preserve them and perform explicit recovery")
         os.makedirs(self.home, exist_ok=True)
         self._state = {"current_state": INITIAL_STATE.value, "facts": {}, "pending": {}}
-        self._append("ENGINE_INIT", {"initial_state": INITIAL_STATE.value})
+        initial = {"initial_state": INITIAL_STATE.value}
+        if self.approval_registry is not None:
+            try:
+                registry_digest, _ = approval.load_registry(self.approval_registry)
+            except approval.ApprovalError as exc:
+                raise EngineError(str(exc)) from exc
+            initial.update(runtime_id=uuid.uuid4().hex, approval_registry_sha384=registry_digest)
+        self._append("ENGINE_INIT", initial)
         return self._state
 
     @_runtime_locked
@@ -369,10 +380,14 @@ class CAIEngine:
             self._append(blocked_event, record)
             return {"status": "BLOCKED", **record}
         if needs_human:
+            self._load()
+            revision = max(r["seq"] for r in self.evidence.records()
+                           if r["event_type"] in ("ENGINE_INIT", "STATE_TRANSITION", "FACT_SET"))
             created_at = time.time()
             pending_record = {**record, "action_id": action_id, "created_at": created_at,
                               "expires_at": created_at + self.approval_ttl_seconds,
-                              "approval_ttl_seconds": self.approval_ttl_seconds}
+                              "approval_ttl_seconds": self.approval_ttl_seconds,
+                              "approval_state_revision": revision}
             self._append(pending_event, pending_record)
             return {"status": "PENDING_APPROVAL", "action_id": action_id, **record}
         self._append(executed_event, {**record, "action_id": action_id, "approved_by": None,
@@ -390,14 +405,92 @@ class CAIEngine:
             raise EngineError("action rejected: " + str(exc)) from exc
         return self.commit(action.id, record)
 
+    def _approval_context(self, action_id, verdict, reason):
+        self._load()
+        record = self._state.get("pending", {}).get(action_id)
+        if record is None:
+            raise EngineError(f"no pending action with id {action_id}")
+        if verdict not in ("APPROVE", "DENY") or not isinstance(reason, str) or len(reason) > 256:
+            raise EngineError("invalid approval verdict or reason")
+        if any(ord(c) < 32 or ord(c) > 126 for c in reason):
+            raise EngineError("approval reason must use printable ASCII")
+        records = list(self.evidence.records())
+        initial = records[0]["payload"]
+        if not self.approval_registry or "runtime_id" not in initial:
+            raise EngineError("approval registry not pinned; initialize a new laboratory runtime")
+        try:
+            registry_digest, keys = approval.load_registry(self.approval_registry)
+        except approval.ApprovalError as exc:
+            raise EngineError(str(exc)) from exc
+        if registry_digest != initial.get("approval_registry_sha384"):
+            raise EngineError("approval registry changed; stop and reprovision the laboratory")
+        # Bind to the latest lifecycle/fact revision, even if values later return
+        # to their previous state. Rejected attempts do not change this revision.
+        revision = max(r["seq"] for r in records
+                       if r["event_type"] in ("ENGINE_INIT", "STATE_TRANSITION", "FACT_SET"))
+        if record.get("approval_state_revision") != revision:
+            raise EngineError("state or fact revision changed since proposal; resubmit")
+        scope = record.get("jurisdiction", "CORE")
+        if scope == "USA":
+            from .usa_sectors import resolve
+            proposal = record.get("approval_context", {}).get("proposal", {})
+            sector = resolve(proposal.get("context", {}).get("sector", ""))
+            if sector is None:
+                raise EngineError("unclassified USA approval scope; resubmit")
+            scope = "USA:" + sector.key
+        expected = {
+            "format": "CAI-LAB-APPROVAL-1", "runtime_id": initial["runtime_id"],
+            "registry_sha384": registry_digest, "action_id": action_id,
+            "decision_sha384": _sha384(record), "state_revision": revision,
+            "state_sha384": _sha384({"current_state": self._state["current_state"],
+                                     "facts": self._state["facts"]}),
+            "scope": scope, "verdict": verdict, "reason": reason,
+        }
+        return expected, record, records, keys
+
     @_runtime_locked
-    def approve(self, action_id: str, approver: str) -> dict:
+    def approval_request(self, action_id: str, verdict: str, reason: str = "", *, include_review=False) -> dict:
+        expected, record, _, _ = self._approval_context(action_id, verdict, reason)
+        now = time.time()
+        expiry = record.get("expires_at")
+        if not is_finite_number(expiry) or now >= expiry:
+            raise EngineError("pending approval is expired or lacks a valid expiry")
+        not_after = min(int(expiry), int(now) + approval.MAX_LIFETIME)
+        if not_after <= now:
+            raise EngineError("pending approval expires too soon; resubmit")
+        statement = {**expected, "statement_id": uuid.uuid4().hex,
+                     "signed_at": int(now), "not_after": not_after}
+        return {"statement": statement, "pending_record": record} if include_review else statement
+
+    def _authenticate(self, action_id, verdict, data, signature):
+        try:
+            statement = approval.decode(data, approval.MAX_STATEMENT)
+            expected, record, records, keys = self._approval_context(
+                action_id, verdict, statement.get("reason"))
+            now = time.time()
+            statement = approval.check_statement(data, expected, now)
+            if statement["signed_at"] < int(record["created_at"]):
+                raise approval.ApprovalError("statement predates pending decision")
+            if statement["not_after"] > record["expires_at"]:
+                raise approval.ApprovalError("statement exceeds pending decision expiry")
+            if any(r["event_type"] in ("HUMAN_APPROVAL", "HUMAN_DENIAL")
+                   and r["payload"].get("authentication", {}).get("statement", {}).get("statement_id")
+                   == statement["statement_id"] for r in records):
+                raise approval.ApprovalError("REPLAY: approval statement already consumed")
+            return approval.verify_signature(data, signature, keys, expected["scope"], statement, now)
+        except (EngineError, KeyError, TypeError, ValueError, RecursionError, OverflowError) as exc:
+            self._append("HUMAN_APPROVAL_REJECTED", {
+                "action_id": action_id, "reason": str(exc), "verdict": verdict})
+            raise EngineError("approval authentication failed: " + str(exc)) from exc
+
+    @_runtime_locked
+    def approve(self, action_id: str, statement: bytes, signature: bytes | None = None) -> dict:
         self._load()
         pending = self._state.get("pending", {})
         if action_id not in pending:
+            self._append("HUMAN_APPROVAL_REJECTED", {"reason": "no pending action; possible replay",
+                                                     "verdict": "APPROVE"})
             raise EngineError(f"no pending action with id {action_id}")
-        if not isinstance(approver, str) or not approver.strip():
-            raise EngineError("an approver name is required (human authority is attributed)")
         record = pending[action_id]
         expires_at = record.get("expires_at")
         if not is_finite_number(expires_at) or time.time() >= expires_at:
@@ -405,6 +498,8 @@ class CAIEngine:
                                                      "expired_at": time.time(),
                                                      "expires_at": expires_at})
             raise EngineError("pending approval is expired or lacks a valid expiry; resubmit the proposal")
+        authenticated = self._authenticate(action_id, "APPROVE", statement, signature)
+        approver = authenticated["principal"]
         expected_state = record.get("state", record.get("cai_engine", {}).get("state"))
         try:
             if expected_state != self._state["current_state"]:
@@ -427,6 +522,8 @@ class CAIEngine:
                 raise EngineError("proposal or state changed during revalidation; resubmit")
             if time.time() >= expires_at:
                 raise EngineError("pending approval expired during revalidation; resubmit the proposal")
+            # Repeat verification against current context, key window and trust bytes.
+            authenticated = self._authenticate(action_id, "APPROVE", statement, signature)
         except (EngineError, KeyError, TypeError, ValueError) as exc:
             if time.time() >= expires_at:
                 self._append("HUMAN_APPROVAL_EXPIRED", {
@@ -441,19 +538,29 @@ class CAIEngine:
             raise EngineError("approval revalidation failed: " + str(exc)) from exc
         # Only consume the pending proposal after successful revalidation.
         record = {**record, "approval_revalidation": refreshed}
-        self._append("HUMAN_APPROVAL", {"action_id": action_id, "approved_by": approver})
+        self._append("HUMAN_APPROVAL", {"action_id": action_id, "approved_by": approver,
+                                         "authentication": authenticated})
         self._append("ACTION_EXECUTED", {**record, "action_id": action_id, "approved_by": approver,
                                          "effect": "none_by_reference_engine"})
         return {"status": "EXECUTED", "action_id": action_id, "approved_by": approver}
 
     @_runtime_locked
-    def deny(self, action_id: str, approver: str, reason: str) -> dict:
+    def deny(self, action_id: str, statement: bytes, signature: bytes | None = None) -> dict:
         self._load()
-        pending = self._state.get("pending", {})
-        if action_id not in pending:
+        record = self._state.get("pending", {}).get(action_id)
+        if record is None:
+            self._append("HUMAN_APPROVAL_REJECTED", {"reason": "no pending action; possible replay",
+                                                     "verdict": "DENY"})
             raise EngineError(f"no pending action with id {action_id}")
-        self._append("HUMAN_DENIAL",
-                     {"action_id": action_id, "denied_by": approver, "reason": reason})
+        expiry = record.get("expires_at")
+        if not is_finite_number(expiry) or time.time() >= expiry:
+            self._append("HUMAN_APPROVAL_EXPIRED", {"action_id": action_id,
+                         "expired_at": time.time(), "expires_at": expiry})
+            raise EngineError("pending approval is expired")
+        authenticated = self._authenticate(action_id, "DENY", statement, signature)
+        self._append("HUMAN_DENIAL", {
+            "action_id": action_id, "denied_by": authenticated["principal"],
+            "reason": authenticated["statement"]["reason"], "authentication": authenticated})
         return {"status": "DENIED_BY_HUMAN", "action_id": action_id}
 
     # -- state transition --------------------------------------------------

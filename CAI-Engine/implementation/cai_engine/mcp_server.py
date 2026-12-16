@@ -10,9 +10,10 @@ actuator ran or that any external effect occurred.
 
 Human approval is deliberately NOT exposed here. The AI client is the party
 being governed, so it must never be able to approve its own proposals.
-Approvals and denials are recorded only by a human at the local CLI:
-    python -m cai_engine approve <decision_id> --by "<human name>"
-    python -m cai_engine deny <decision_id> --by "<human name>" --reason "..."
+A separate local CLI supports laboratory SSHSIG approval. Provision a
+fresh runtime with a pinned public-key registry before starting MCP;
+never expose signing keys or the approval CLI to the governed client.
+See the implementation README for the signing ceremony.
 
 Requires the MCP SDK (separate from the dependency-free core):
     pip install "mcp>=2"
@@ -27,7 +28,7 @@ import os
 
 from mcp.server.mcpserver import MCPServer
 
-from .engine import CAIEngine, EngineError
+from .engine import CAIEngine
 from .governed_agent import GovernedAgent
 
 HOME = os.environ.get("CAI_HOME", "cai_runtime")
@@ -47,17 +48,15 @@ server = MCPServer(
 )
 
 
-def _ensure_init() -> None:
-    try:
-        _engine.status()
-    except EngineError:
-        _engine.init()
+def _require_initialized() -> None:
+    # A missing or corrupt runtime is a stop condition, not permission to initialize.
+    _engine.status()
 
 
 @server.tool()
 def cai_status() -> dict:
     """Current CAI state, allowed transitions, context facts and evidence count."""
-    _ensure_init()
+    _require_initialized()
     return _engine.status()
 
 
@@ -77,26 +76,26 @@ def cai_govern(proposal: dict, jurisdiction: str = "") -> dict:
     trace data. EXECUTED records no external action or effect. Regulatory
     mappings are reference mappings, not validated compliance conclusions.
     """
-    _ensure_init()
+    _require_initialized()
     return GovernedAgent(_engine).govern(proposal, jurisdiction=jurisdiction or None)
 
 
 @server.tool()
 def cai_verify() -> dict:
     """Verify the integrity of the hash-chained evidence log."""
-    _ensure_init()
+    _require_initialized()
     return _engine.verify()
 
 
 @server.tool()
 def cai_report() -> str:
     """A Markdown execution/assurance report of all governed decisions and transitions."""
-    _ensure_init()
+    _require_initialized()
     return _engine.report()
 
 
 def main() -> None:
-    _ensure_init()
+    _require_initialized()
     server.run("stdio")
 
 

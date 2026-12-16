@@ -13,7 +13,7 @@ evaluation**, authoritative **safety gates**, **human oversight**, and a
 
 ## Requirements
 
-- The core uses **Python 3.11+** and its standard library. The optional MCP interface and the test tools have separate dependencies.
+- The core uses **Python 3.11+** and its standard library for basic evaluation. Signed laboratory approval requires the optional pinned cryptography provider; MCP and test tools have separate dependencies.
 - Tested on Python 3.11, 3.12 and 3.13.
 
 ## Install
@@ -100,16 +100,18 @@ records `event_id` and errors; non-object input has no fabricated event ID.
 
 The engine records an expiry for each new pending approval. Its default
 lifetime is 300 seconds. At or after expiry the approval path refuses it.
-Revalidation checks the current state and the saved proposal. A caller-supplied
-`--by` value is a label. An `EXECUTED` record is local to this model.
+Revalidation checks the current state, fact revision and saved proposal.
+Approval and denial require a scoped SSHSIG signature from a pinned laboratory
+registry; `--by` is no longer accepted. An `EXECUTED` record is local to this model.
 The ingestion defaults allow 300 seconds of age and 60 seconds of future
 clock skew. That check does not bind an authenticated source, incident and
-fresh event to every decision. Missing-sector escalation is tested for
-selected OT and destructive contexts. See [the code](cai_engine/engine.py)
-and [regression matrix](tests/TEST_SPECIFICATION_MATRIX.py).
+fresh event to every decision. Unclassified USA high-impact contexts are
+blocked; plain observations retain the core floor and drift gate. See
+[CHG-CAI-ASSURANCE-006](../../audits/CHG-CAI-ASSURANCE-006.md).
 
-The active engine gate expects 720 collected cases, with 716 passing and
-four strict expected failures. Removing 1, 2 or 4 trailing records and
+The candidate engine gate expects 738 collected cases, with 734 passing and
+four strict expected failures. This is an acceptance target, not an observed
+full-suite result for this candidate. Removing 1, 2 or 4 trailing records and
 rewriting the entire local history remain open. Inspect the test identities
 with `python -m pytest -q -rx tests`. Count agreement alone cannot establish
 evidence completeness. The historical reports retain their original results.
@@ -132,13 +134,10 @@ python -m cai_engine set telemetry_validated true
 python -m cai_engine transition HARDEN
 ```
 
-Eviction requires human approval:
-
-```
-# ... advance to EVICT, then:
-python -m cai_engine propose examples/action_evict.json      # -> PENDING_APPROVAL
-python -m cai_engine approve <action_id> --by "A. Socorro"   # -> EXECUTED
-```
+Eviction requires signed laboratory approval. Pending proposals are not
+completed by the demonstration scripts. See the [laboratory approval
+procedure](APPROVAL-LAB.md) for initialization, exact signing bytes and
+confirmation.
 
 Audit:
 
@@ -149,10 +148,11 @@ python -m cai_engine report --out report.md # Markdown execution/assurance repor
 
 ## Governing an AI (EU AI Act + NIST AI RMF)
 
-The point of the engine for AI: an AI system (an LLM, a model, an agent) never
-acts directly. It submits a **proposal** — a recommended action plus its
-confidence, explanation, provenance, drift indicator and deployment context —
-and the engine governs it through two layers before anything happens:
+The intended governance model requires an AI system to submit a **proposal**.
+The reference engine only evaluates proposals actually submitted to it. Each
+proposal contains a recommended action plus its confidence, explanation,
+provenance, drift indicator and deployment context. Evaluation uses two local
+layers:
 
 1. **EU AI Act layer** (Regulation (EU) 2024/1689) — classifies the decision
    into a risk tier and applies the matching articles:
@@ -165,8 +165,9 @@ and the engine governs it through two layers before anything happens:
 2. **CAI Engine layer** — state constraints, safety gates, human oversight.
 
 The final decision is the **strictest of the two** (DENY wins, then ESCALATE to
-human). AI is advisory only: it can never bypass a gate or force a transition,
-and a high-risk decision always needs a human. Every governed decision is
+human). AI is advisory in the design. For submitted proposals the implemented gates
+apply; the engine cannot prevent actions through another route. High-risk
+local decisions require the implemented oversight path. Every governed decision is
 written to the hash-chained evidence log with full traceability to **EU AI Act
 articles** and **NIST AI RMF functions** (GOVERN / MAP / MEASURE / MANAGE).
 
@@ -200,32 +201,36 @@ sectors add cyber-physical safety gating:
 |-------------|------:|--------------------|
 | CATASTROPHIC | 0.95 | Energy (DOE), Water (EPA), Chemical, Dams, Nuclear, Transportation |
 | HIGH | 0.90 | Healthcare (HHS), Financial Services (Treasury), Communications, IT, Defense Industrial Base (DoD), Critical Manufacturing, Emergency Services, Food & Agriculture, Government Facilities |
-| MODERATE | 0.80 | Commercial Facilities; non-critical uses floor 0.70 |
+| MODERATE | 0.80 | Commercial Facilities; unclassified observation uses core floor 0.80 |
 
 ```
 python -m cai_engine govern examples/usa_energy.json           # Energy/CATASTROPHIC -> pending (SRMA: DOE)
 python -m cai_engine govern examples/usa_energy_lowconf.json   # conf 0.92 < 0.95    -> blocked
 python -m cai_engine govern examples/usa_healthcare_genai.json # GenAI + HHS         -> pending (NIST AI 600-1)
-python -m cai_engine govern examples/usa_corporate.json        # non-critical        -> executed
+python -m cai_engine govern examples/usa_corporate.json        # unclassified observation -> executed
 python -m cai_engine govern examples/ai_minimal.json --jurisdiction USA   # force USA
 ```
 
 ## Run it on AI (MCP server)
 
 The engine can run as a **Model Context Protocol (MCP) server**, so an AI
-client — Claude Desktop, or any MCP client — must route its proposed actions
-through the governance runtime before acting. The AI calls `cai_govern`; the
-engine returns EXECUTED, BLOCKED, or PENDING_APPROVAL and logs the decision.
+client — Claude Desktop, or another compatible MCP client — can submit
+proposals to the local evaluator. It cannot enforce use of this route.
+The AI calls `cai_govern`; the engine returns EXECUTED, BLOCKED, or PENDING_APPROVAL and logs the decision.
 
 Tools exposed: `cai_status`, `cai_govern`, `cai_verify`, `cai_report`.
 
 The MCP server has **no approval tool**. The AI client is the party being
 governed, so it cannot approve its own proposals. A `PENDING_APPROVAL` decision
-is approved or denied only by a human at the local CLI
-(`python -m cai_engine approve <id> --by "<name>"`).
+can be approved or denied only with a verified laboratory signature through
+the separate local CLI. This is proof of key possession, not proof of human
+presence or authority in an operational deployment.
 
-The MCP server is the one component with a dependency (the core stays
-dependency-free):
+The MCP server refuses uninitialized or invalid runtimes; explicitly initialize
+a fresh disposable runtime using the CLI before launching the server (see the
+[approval laboratory](APPROVAL-LAB.md)). It does not repair or recreate evidence.
+
+The MCP server has a separate optional dependency:
 
 ```
 pip install "mcp>=2"
@@ -247,8 +252,9 @@ Wire it into Claude Desktop — edit `claude_desktop_config.json`
 }
 ```
 
-Restart Claude Desktop; the `cai_*` tools appear, and the AI's actions can be
-governed before they run.
+After authorized configuration, the four local tools can evaluate submitted
+proposals. Do not connect this reference runtime to real systems. See the
+[interface register](TOOL-INTERFACES.md) for inputs, side effects and limits.
 
 ## Layout
 

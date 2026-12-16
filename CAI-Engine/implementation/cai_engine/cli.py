@@ -6,8 +6,9 @@ Usage:
     python -m cai_engine set <fact> <true|false>
     python -m cai_engine ingest <telemetry.json>
     python -m cai_engine propose <action.json>
-    python -m cai_engine approve <action_id> --by <name>
-    python -m cai_engine deny <action_id> --by <name> --reason "<text>"
+    python -m cai_engine --approval-registry <registry.json> approval-request <action_id> APPROVE --out <statement.json>
+    python -m cai_engine --approval-registry <registry.json> approve <action_id> --statement <file> --signature <file>
+    python -m cai_engine --approval-registry <registry.json> deny <action_id> --statement <file> --signature <file>
     python -m cai_engine transition <STATE>
     python -m cai_engine verify
     python -m cai_engine report [--out report.md]
@@ -21,6 +22,7 @@ import argparse
 import json
 import sys
 
+from . import approval
 from .engine import CAIEngine, EngineError
 from .governed_agent import GovernedAgent
 
@@ -37,6 +39,7 @@ def _print(obj) -> None:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="cai_engine", description="CAI-EXPERT-LAB execution engine")
     p.add_argument("--home", default="cai_runtime", help="runtime directory (default: cai_runtime)")
+    p.add_argument("--approval-registry", help="pinned public-key registry for disposable laboratory approvals")
     sub = p.add_subparsers(dest="command", required=True)
 
     sub.add_parser("init", help="initialize a new runtime; refuses existing state or evidence")
@@ -57,14 +60,20 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--jurisdiction", choices=["EU", "USA"],
                     help="override the jurisdiction (else taken from the proposal, default EU)")
 
-    sp = sub.add_parser("approve", help="human-approve a pending action")
+    sp = sub.add_parser("approval-request", help="review a pending decision and write canonical signing bytes")
     sp.add_argument("action_id")
-    sp.add_argument("--by", required=True, help="name of the approving human")
-
-    sp = sub.add_parser("deny", help="human-deny a pending action")
-    sp.add_argument("action_id")
-    sp.add_argument("--by", required=True)
+    sp.add_argument("verdict", choices=["APPROVE", "DENY"])
     sp.add_argument("--reason", default="")
+    sp.add_argument("--out", required=True, help="new file; never overwrites existing files")
+
+    sp = sub.add_parser("approve", help="verify a signed laboratory decision")
+    sp.add_argument("action_id")
+    sp.add_argument("--statement", required=True)
+    sp.add_argument("--signature", required=True)
+    sp = sub.add_parser("deny", help="verify a signed laboratory decision")
+    sp.add_argument("action_id")
+    sp.add_argument("--statement", required=True)
+    sp.add_argument("--signature", required=True)
 
     sp = sub.add_parser("transition", help="attempt a state transition")
     sp.add_argument("state")
@@ -78,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    eng = CAIEngine(home=args.home)
+    eng = CAIEngine(home=args.home, approval_registry=args.approval_registry)
     try:
         if args.command == "init":
             _print(eng.init())
@@ -92,10 +101,16 @@ def main(argv: list[str] | None = None) -> int:
             _print(eng.propose(_load_json(args.file)))
         elif args.command == "govern":
             _print(GovernedAgent(eng).govern(_load_json(args.file), jurisdiction=args.jurisdiction))
-        elif args.command == "approve":
-            _print(eng.approve(args.action_id, args.by))
-        elif args.command == "deny":
-            _print(eng.deny(args.action_id, args.by, args.reason))
+        elif args.command == "approval-request":
+            review = eng.approval_request(args.action_id, args.verdict, args.reason, include_review=True)
+            with open(args.out, "xb") as stream:
+                stream.write(approval.canonical(review["statement"]))
+            print(json.dumps(review, ensure_ascii=True, indent=2))
+        elif args.command in ("approve", "deny"):
+            data = approval.read_bounded(args.statement, approval.MAX_STATEMENT)
+            signature = approval.read_bounded(args.signature, approval.MAX_SIGNATURE)
+            method = eng.approve if args.command == "approve" else eng.deny
+            _print(method(args.action_id, data, signature))
         elif args.command == "transition":
             _print(eng.transition(args.state))
         elif args.command == "verify":
@@ -110,11 +125,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"report written to {args.out}")
             else:
                 print(text)
-    except EngineError as exc:
+    except (EngineError, approval.ApprovalError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     except FileNotFoundError as exc:
         print(f"error: file not found: {exc.filename}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"error: I/O failure: {exc}", file=sys.stderr)
         return 2
     return 0
 

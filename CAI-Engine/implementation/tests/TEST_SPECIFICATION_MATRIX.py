@@ -376,7 +376,7 @@ NSM22 = {  # sector key -> (Sector Risk Management Agency, consequence, OT-inten
     "transportation": ("DHS and DOT", "CATASTROPHIC", True),
     "water": ("Environmental Protection Agency", "CATASTROPHIC", True),
 }
-FLOOR = {"CATASTROPHIC": 0.95, "HIGH": 0.90, "MODERATE": 0.80, "NON_CRITICAL": 0.70}
+FLOOR = {"CATASTROPHIC": 0.95, "HIGH": 0.90, "MODERATE": 0.80, "UNCLASSIFIED": 0.80}
 
 
 def test_exactly_sixteen_nsm22_sectors():
@@ -424,9 +424,9 @@ def test_usa_sector_aliases(alias, key):
 
 
 @pytest.mark.parametrize("name", ["corporate_it", "retail", "unknown", ""])
-def test_usa_non_critical_floor(name):
+def test_usa_unclassified_floor(name):
     cls = usa.classify(eu_ai_act.AIContext(sector=name))
-    assert cls.posture == "NON_CRITICAL" and cls.floor() == FLOOR["NON_CRITICAL"]
+    assert cls.posture == "UNCLASSIFIED" and cls.floor() == FLOOR["UNCLASSIFIED"]
 
 
 @pytest.mark.parametrize("drift", [0.0, 0.15, 0.1501, 0.4])
@@ -618,19 +618,28 @@ def test_mcp_exposes_no_approval_tool(monkeypatch, tmp_path):
     m = importlib.import_module("cai_engine.mcp_server")
     names = {n for n in dir(m) if n.startswith("cai_")}
     assert names and not any(w in n for n in names for w in ("approve", "deny", "transition", "set_fact"))
+    # A status/govern/verify path must never create an absent runtime.
+    runtime = CAIEngine(home=str(tmp_path / "never_initialized"))
+    monkeypatch.setattr(m, "_engine", runtime)
+    with pytest.raises(EngineError):
+        m._require_initialized()
+    assert not Path(runtime.state_path).exists()
+    assert not Path(runtime.evidence.path).exists()
 
 
 # ==========================================================================
 # 16. Known gaps against the specifications (xfail, strict)
 # ==========================================================================
-def test_approval_revalidates_after_state_change(engine):
+def test_approval_revalidates_after_state_change(signed_engine):
+    engine, signer = signed_engine
     drive(engine, S.ISOLATE)
     out = engine.propose({"category": "CONTAINMENT", "description": "isolate host", "target": "h"})
     assert out["status"] == "PENDING_APPROVAL"
+    data, signature = signer.request(engine, out["action_id"])
     assert engine.transition("EVICT")["status"] == "OK"
     before_state = Path(engine.state_path).read_bytes()
-    with pytest.raises(EngineError, match="approval revalidation failed"):
-        engine.approve(out["action_id"], "fixture-operator")
+    with pytest.raises(EngineError, match="revision changed"):
+        engine.approve(out["action_id"], data, signature)
     assert Path(engine.state_path).read_bytes() == before_state
     assert out["action_id"] in engine.status()["pending_approvals"]
     records = list(engine.evidence.records())
@@ -654,8 +663,8 @@ def test_omitting_sector_does_not_remove_oversight(engine):
     p = proposal(juris="USA", sector="", conf=0.99)
     p["action"].update(target="substation-relay-7", ot_level=0)
     out = GovernedAgent(engine).govern(p)
-    assert out["status"] == "PENDING_APPROVAL"
-    assert any(g["gate"] == "usa.unknown_sector_context" and g["decision"] == "ESCALATE"
+    assert out["status"] == "BLOCKED"
+    assert any(g["gate"] == "usa.unknown_sector_context" and g["decision"] == "DENY"
                for g in out["regulatory"]["gate_results"])
 
 
