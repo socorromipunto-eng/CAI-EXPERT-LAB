@@ -66,18 +66,21 @@ The record itself is a separately prepared governance artifact. Its proposed rep
 - Proposed rollback before commit: reverse the exact patch only after context check; after publication, use a separately authorized evidence-preserving revert. Never rewrite history.
 - AI assistance: automated corpus screening, targeted semantic review, draft patch, and evidence records. Human review and independent adjudication remain required.
 
-## Publication attempt
+## Publication and CI follow-up — 2026-12-17
 
-Operation: create the proposed branch from the verified main commit.
+The owner-operated signed review branch was published and verified:
 
-Observed API result: **HTTP 403, Resource not accessible by integration** (`create-a-reference`).
+- Branch: `review/chg-cai-semantic-001-20261216`.
+- PR: #7; candidate commit `692975b2fa56065340c122c5f889c2b34b7464b2`.
+- Parent is baseline `88e834b6d28f2f5c6df805bb81ce93cb2280692c`; `main` remained unchanged at that baseline during publication.
+- GitHub verified the candidate's ED25519 signature. The 24-file PR scope matched the authorized correction and its change record.
+- First PR workflow run 39 (ID `49947104915`): lint and all six Python OS/version checks succeeded. The sector-reference/Rust job failed in `labs/ai/sector-mcp/review/check.py:193-198` because the PR changed ten application-profile documents but left their candidate SHA-256 entries in `review/sector-profile-hashes.tsv` stale. Execution stopped before the Rust exercises.
+- The job also verifies `labs/ai/sector-mcp/SHA256SUMS.txt`; the changed `review/compare_rust.py` and updated `review/sector-profile-hashes.tsv` require refreshed entries there.
+- Corrective scope: update those two manifests and this change record only. New manifest values are calculated from the exact published candidate files. No application, design, code, test, policy or scope change is required for this CI defect.
+- Corrective commit and rerun status: pending. No new CI pass, independent review, merge or deployment is claimed.
 
-Follow-up read-only verification found no accessible branch ref (HTTP 404); main remains at `88e834b6d28f2f5c6df805bb81ce93cb2280692c`, with the same tree and verified signature.
+## Remaining release gate
 
-No remote branch, commit, push, pull request, or registration file was created by this attempt. No retry, identity switch, force-push, bypass or main mutation was performed.
+After the manifest correction is signed and pushed to the same review branch, confirm a new run passes all eight required checks, including the sector reference/hash checks and Rust exercises, while retaining the four strict XFAIL cases. Independent review and separate explicit owner merge authorization remain required.
 
-## Remaining publication gate
-
-The owner must grant the connected GitHub integration repository write access or use an approved signed, owner-operated publication workflow. Revalidate main and exact preimages; create the dedicated correction branch; apply the 23-path patch and review the separately proposed record; sign and publish the candidate; verify its exact diff, signature and eight CI checks; obtain independent review before a separate merge authorization. Preserve the prior baseline and the four XFAILs.
-
-**Final disposition: HOLD — remote authorization boundary. No merge authorized by this record.**
+**Disposition: HOLD — CI correction and independent review pending. No merge authorized.**
