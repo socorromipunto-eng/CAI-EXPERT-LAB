@@ -182,7 +182,7 @@ The CAI Engine generates safety evidence including:
 - Rejected action rationales
 - AI confidence and explainability artifacts
 
-Safety evidence is immutable.
+Safety evidence is intended to be preserved through append-only records; laboratory evidence is not independently anchored and cannot establish immutability (SR-19).
 
 ## 9. Abuse and Failure Protection
 

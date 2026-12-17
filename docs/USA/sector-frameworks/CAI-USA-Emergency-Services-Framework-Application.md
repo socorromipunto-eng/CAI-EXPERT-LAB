@@ -105,10 +105,10 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 
 ## 6. Gaps and limits
 
-- Environmental state does not enter the decision: accepted telemetry is recorded but not used, and its age is not checked (xfail AUD-07, CAI-USA-NIST-Map section 9).
+- Environmental state is not bound to the decision: the laboratory ingestion path validates telemetry age and future skew and records accepted events, but the decision does not consume a required, authenticated ESA evidence set. Freshness validation alone does not establish execution-time environmental admissibility (CAI-USA-NIST-Map section 9).
 - Entry conditions, AI confidence, drift and deployment context are declared by the caller, not observed by the engine.
 - The engine records decisions; it does not perform any action on sector systems. Adapters that would act are specified (CAI-ENG-SEC-001 Core SR-21), not implemented.
-- Approvers are names, not authenticated identities; approvals and evidence are not signed (SR-14, SR-19, SR-20).
+- Laboratory approval and denial statements are verified against scoped, locally configured Ed25519 keys and checked for decision binding, expiry and replay. This demonstrates key possession, not independently verified human identity, user presence or production trust. The evidence chain remains locally hash-chained without an independent continuity anchor; full SR-14, SR-19 and SR-20 assurance remains open.
 - A proposal is evaluated under the USA profile only if it states the USA jurisdiction (or the caller passes it); without it the engine applies the EU profile and no usa.* gate runs.
 - The engine marks the sector as not OT-intensive although CISA names control systems and radio infrastructure; the sector OT gate therefore does not apply. Whether to change that parameter is an open design decision.
 - Under the April 2024 CIRCIA proposal, providers of emergency services to a population of 50,000 or more would be covered; the final rule may differ.

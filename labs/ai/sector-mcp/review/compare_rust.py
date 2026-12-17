@@ -1,4 +1,4 @@
-"""Cross-check fixed Rust results against the signed catalogue and Python fixtures."""
+"""Cross-check fixed Rust results against the unsigned design-only catalogue and Python fixtures."""
 
 import csv
 import json

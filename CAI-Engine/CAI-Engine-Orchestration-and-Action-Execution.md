@@ -158,7 +158,7 @@ For every action, the CAI Engine records:
 - Execution results
 - Error conditions
 
-All records are immutable and auditable.
+Records are intended to be append-only and auditable; the laboratory hash chain does not establish immutability or independent historical completeness (SR-19).
 
 ## 12. Security Protections
 

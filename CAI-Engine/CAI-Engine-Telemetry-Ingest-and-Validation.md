@@ -173,7 +173,7 @@ Recorded artifacts include:
 - Normalization mappings
 - Confidence assessments
 
-These artifacts are immutable and auditable.
+These artifacts are intended to be append-only and auditable; laboratory evidence does not establish immutability (SR-19).
 
 ## 10. Security and Abuse Prevention
 

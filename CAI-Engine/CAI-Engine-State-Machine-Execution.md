@@ -167,7 +167,7 @@ For each state transition, the Engine records:
 - AI inference metadata
 - Execution results
 
-State history is immutable and auditable.
+State history is intended to be append-only and auditable; laboratory evidence does not establish immutability or complete historical continuity (SR-19).
 
 ## 11. Interaction with AI
 

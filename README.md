@@ -84,10 +84,11 @@ See the [PR #5 assessment](audits/CHG-CAI-PR5-002.md) for remaining gaps.
 [16-sector traceability](docs/SECTOR-TRACEABILITY.md) ·
 [Tool catalogue](tools/README.md) · [Change and audit register](audits/README.md)
 
-PR #5 was merged into main on 2026-12-14. The pinned baseline and CI receipts
-are recorded in the reconciliation. The four historical engine expected
-failures and the remaining sector domain-validation gates are not closed by
-that merge.
+PR #5 was merged into main on 2026-12-14; PR #6 was merged on 2026-12-16.
+The [dated post-PR #6 observation](docs/REPOSITORY-STATUS.md) identifies the
+reviewed main commit and CI evidence while retaining the prior baseline.
+The four strict engine XFAIL cases, domain validation and independent assurance
+remain open; neither merge establishes operational release or compliance.
 
 ## Where to find what
 
@@ -95,7 +96,7 @@ that merge.
 |---|---|
 | Framework core: definition, architecture, governance | [`docs/CORE/`](docs/CORE/) |
 | Regional baselines | [`docs/USA/`](docs/USA/) · [`docs/EU/`](docs/EU/) |
-| USA sector profiles | [Current applications](docs/USA/sector-frameworks/) · [Historical overlay documents](docs/USA/sectors/) |
+| USA sector scope | [Application-to-overlay crosswalk](docs/USA/README.md) · [16 draft applications](docs/USA/sector-frameworks/) · [Historical overlays](docs/USA/sectors/) |
 | Sector evidence, diagrams and Rust | [Traceability](docs/SECTOR-TRACEABILITY.md) · [Laboratory](labs/ai/sector-mcp/) |
 | Governed LLM offline package | [G08–G13](labs/ai/governed-llm/) |
 | Tools, changes and evidence | [Tools](tools/README.md) · [Audit index](audits/README.md) |

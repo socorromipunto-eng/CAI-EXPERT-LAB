@@ -205,7 +205,7 @@ Explainability metadata
 ### 4.7 Evidence and Audit Layer
 
 Primary Responsibility  
-Generate immutable execution evidence.
+Generate append-only execution evidence with explicitly declared integrity and continuity limits (SR-19).
 
 Authorized Responsibilities  
 Record state transitions  
