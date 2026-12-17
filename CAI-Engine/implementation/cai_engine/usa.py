@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .eu_ai_act import AIContext
-from .gates import Decision, GateResult
+from .gates import AI_MIN_CONFIDENCE, Decision, GateResult
 from .usa_sectors import Sector, resolve
 
 # Minimum AI confidence by sector consequence (NIST AI RMF MEASURE / robustness).
@@ -26,14 +26,14 @@ CONFIDENCE_FLOOR = {
     "CATASTROPHIC": 0.95,
     "HIGH": 0.90,
     "MODERATE": 0.80,
-    "NON_CRITICAL": 0.70,
+    "UNCLASSIFIED": AI_MIN_CONFIDENCE,
 }
 MAX_DRIFT = 0.15
 
 
 @dataclass
 class USAClassification:
-    posture: str                      # CRITICAL_INFRASTRUCTURE | NON_CRITICAL
+    posture: str                      # CRITICAL_INFRASTRUCTURE | UNCLASSIFIED
     sector_key: str
     sector_name: str
     srma: str
@@ -42,7 +42,7 @@ class USAClassification:
     references: list[str] = field(default_factory=list)
 
     def floor(self) -> float:
-        key = self.consequence if self.posture == "CRITICAL_INFRASTRUCTURE" else "NON_CRITICAL"
+        key = self.consequence if self.posture == "CRITICAL_INFRASTRUCTURE" else "UNCLASSIFIED"
         return CONFIDENCE_FLOOR[key]
 
 
@@ -50,8 +50,8 @@ def classify(ctx: AIContext) -> USAClassification:
     sector: Sector | None = resolve(ctx.sector)
     refs = ["NIST AI RMF 1.0"]
     if sector is None:
-        return USAClassification("NON_CRITICAL", "", ctx.sector or "unspecified",
-                                  "n/a", "MODERATE", False, refs)
+        return USAClassification("UNCLASSIFIED", "", ctx.sector or "unspecified",
+                                  "n/a", "UNKNOWN", False, refs)
     refs.append(f"NSM-22 sector: {sector.name} (SRMA: {sector.srma})")
     return USAClassification(
         "CRITICAL_INFRASTRUCTURE", sector.key, sector.name, sector.srma,
@@ -103,6 +103,9 @@ def usa_gates(cls: USAClassification, *, confidence: float, explainable: bool,
         floor = cls.floor()
         if confidence < floor:
             g.append(GateResult("usa.assurance_floor", Decision.DENY,
-                                f"confidence {confidence:.2f} < non-critical floor {floor:.2f}"))
+                                f"confidence {confidence:.2f} < unclassified observation floor {floor:.2f}"))
+        if drift_score > MAX_DRIFT:
+            g.append(GateResult("usa.robustness", Decision.DENY,
+                                f"model drift {drift_score:.2f} > maximum {MAX_DRIFT:.2f}"))
 
     return g

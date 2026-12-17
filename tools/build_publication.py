@@ -1,38 +1,21 @@
-"""Build a review-only compilation from tracked Markdown, without network images."""
+"""Export an exact Git index snapshot as a Markdown-first review directory."""
 import argparse
 import hashlib
 import json
-import shutil
 import subprocess
 import tempfile
-import zipfile
-from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
-from xml.etree import ElementTree as ET
+
+EXCLUDED = {".pdf", ".docx", ".doc", ".pptx", ".xlsx"}
 
 
-def command(*args, input_text=None, cwd=None):
-    result = subprocess.run(args, input=input_text, cwd=cwd, encoding="utf-8",
-                            capture_output=True)
-    if result.returncode != 0:
-        raise RuntimeError(f"{args[0]} failed with code {result.returncode}: {result.stderr.strip()}")
-    return result.stdout
+def git(root, *args):
+    return subprocess.check_output(["git", "-C", str(root), *args])
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def walk(value):
-    if isinstance(value, dict):
-        if "t" in value:
-            yield value
-        for child in value.values():
-            yield from walk(child)
-    elif isinstance(value, list):
-        for item in value:
-            yield from walk(item)
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
 
 
 def local_path(root, source, target):
@@ -45,113 +28,72 @@ def local_path(root, source, target):
     return candidate
 
 
-def word_counts(docx):
-    with zipfile.ZipFile(docx) as z:
-        xml = ET.fromstring(z.read("word/document.xml"))
-        ns = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
-        return len([p for p in z.namelist() if p.startswith("word/media/")]), len(xml.findall(".//a:blip", ns))
-
-
 def build(root, output):
     root = root.resolve()
-    for tool in ("git", "pandoc", "inkscape"):
-        if not shutil.which(tool):
-            raise RuntimeError(f"Required tool unavailable: {tool}")
-    tracked = command("git", "-C", str(root), "ls-files", "-z").split("\0")
-    files = sorted(set(p for p in tracked if p.endswith(".md") and p != "LICENSE.md"))
-    files = ["README.md"] + [p for p in files if p != "README.md"] + ["LICENSE.md"]
+    if Path(git(root, "rev-parse", "--show-toplevel").decode().strip()).resolve() != root:
+        raise ValueError("Use repository root")
+    head = git(root, "rev-parse", "HEAD").decode().strip()
+    staged = git(root, "ls-files", "--stage", "-z")
+    # The index is authoritative: do not copy untracked or unstaged files.
+    entries = []
+    seen = set()
+    for item in staged.split(b"\0"):
+        if not item:
+            continue
+        header, raw = item.split(b"\t", 1)
+        mode, oid, stage = header.decode("ascii").split()
+        name = raw.decode("utf-8")
+        path = PurePosixPath(name)
+        if (stage != "0" or mode not in {"100644", "100755"} or path.is_absolute()
+                or ".." in path.parts or "\\" in name
+                or any(part.casefold() == ".git" or ":" in part for part in path.parts)
+                or name.casefold() in seen):
+            raise ValueError(f"Unsupported index entry: {name}")
+        seen.add(name.casefold())
+        entries.append((name, oid))
+    if "readme.md" not in seen:
+        raise ValueError("README.md absent from index")
+    output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    edition = Path(tempfile.mkdtemp(prefix="CAI-review-", dir=output)).resolve()
-    media = edition / "media"
-    media.mkdir()
-    blocks, images, checksums = [], Counter(), {}
-    rendered = {}
-    api_version = None
-    for relative in files:
-        source = root / relative
-        if not source.is_file() or source.resolve() != source:
-            raise ValueError(f"Missing or redirected source: {relative}")
-        checksums[relative] = digest(source)
-        data = json.loads(command("pandoc", "--from=gfm", "--to=json", "--fail-if-warnings", str(source)))
-        api_version = data["pandoc-api-version"]
-        prefix = "source-" + hashlib.sha256(relative.encode()).hexdigest()[:16]
-        blocks.append({"t": "Header", "c": [1, [prefix, [], []], [{"t": "Str", "c": relative}]]})
-        for node in walk(data["blocks"]):
-            if node["t"] == "Header":
-                node["c"][0] = min(6, node["c"][0] + 1)
-                node["c"][1][0] = prefix + "-" + node["c"][1][0]
-            if node["t"] == "Link":
-                target = node["c"][-1][0]
-                if target.startswith("#"):
-                    node["c"][-1][0] = "#" + prefix + "-" + target[1:]
-                elif not urlsplit(target).scheme and not target.startswith("//"):
-                    # Preserve provenance without inventing a published URL for a candidate.
-                    path, sep, anchor = target.partition("#")
-                    candidate = (source.parent / unquote(path)).resolve()
-                    if candidate.is_relative_to(root):
-                        repo_path = candidate.relative_to(root).as_posix()
-                        if repo_path in files:
-                            dest = "source-" + hashlib.sha256(repo_path.encode()).hexdigest()[:16]
-                            node["c"][-1][0] = "#" + dest + ("-" + anchor if sep else "")
-                        else:
-                            node["c"][-1][0] = "../../" + repo_path + ("#" + anchor if sep else "")
-            if node["t"] != "Image":
-                continue
-            target = node["c"][-1][0]
-            if relative == "README.md" and target.startswith("https://github.com/socorromipunto-eng/CAI-EXPERT-LAB/actions/workflows/"):
-                # A live CI badge is not evidence in a static, offline edition.
-                node["t"], node["c"] = "Str", "[Live CI badge omitted; see repository workflow link.]"
-                continue
-            asset = local_path(root, source, target)
-            asset_rel = asset.relative_to(root).as_posix()
-            if asset_rel not in tracked or asset.suffix.lower() != ".svg":
-                raise ValueError(f"Unsupported or untracked image: {asset_rel}")
-            images[asset_rel] += 1
-            if asset not in rendered:
-                checksums[asset_rel] = digest(asset)
-                dest = media / (hashlib.sha256(asset_rel.encode()).hexdigest()[:16] + ".png")
-                # Repository-controlled SVG only; reject external resource references.
-                svg = ET.parse(asset)
-                for elem in svg.iter():
-                    for key, val in elem.attrib.items():
-                        if key.rsplit("}", 1)[-1] == "href" and not val.startswith("#"):
-                            raise ValueError(f"External SVG resource: {asset_rel}")
-                command("inkscape", str(asset), "--export-type=png", f"--export-filename={dest}", "--export-width=1800")
-                if not dest.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
-                    raise ValueError(f"Invalid PNG: {asset_rel}")
-                rendered[asset] = dest
-            node["c"][-1][0] = rendered[asset].relative_to(edition).as_posix()
-        blocks.extend(data["blocks"])
-    expected_assets = {p for p in tracked if p.startswith("labs/ai/sector-mcp/diagrams/") and p.endswith(".svg")}
-    if len(expected_assets) != 16 or set(images) != expected_assets or set(images.values()) != {3}:
-        raise ValueError(f"Expected all 16 sector diagrams in three views each; observed {dict(images)}")
-    document = {"pandoc-api-version": api_version, "meta": {
-        "title": {"t": "MetaString", "c": "CAI-EXPERT-LAB — Repository review compilation"},
-        "subtitle": {"t": "MetaString", "c": "Research preview; review copy, not a filing or approved release"},
-        "author": {"t": "MetaString", "c": "Antonio José Socorro Marín"},
-    }, "blocks": blocks}
-    ast = edition / "review.json"
-    ast.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
-    docx = edition / "CAI-EXPERT-LAB-Review.docx"
-    command("pandoc", "--from=json", "--to=docx", "--standalone", "--toc",
-            "--toc-depth=3", "--number-sections", "--fail-if-warnings",
-            str(ast), "-o", str(docx), cwd=edition)
-    media_count, draw_count = word_counts(docx)
-    if media_count != len(rendered) or draw_count != sum(images.values()):
-        raise ValueError(f"Word media mismatch: {media_count} / {draw_count}")
-    receipt = {
-        "status": "REVIEW_COMPILATION_ONLY",
-        "source_head": command("git", "-C", str(root), "rev-parse", "HEAD").strip(),
-        "working_tree_status": command("git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"),
-        "markdown_sources": len(files), "source_sha256": checksums,
-        "diagram_occurrences": dict(images), "embedded_media": media_count,
-        "embedded_placements": draw_count, "docx_sha256": digest(docx),
-        "pandoc_version": command("pandoc", "--version").splitlines()[0],
-        "inkscape_version": command("inkscape", "--version").strip(),
-        "limitations": "No filing, copyright determination, content validation or release approval. Mermaid blocks are source text.",
-    }
-    (edition / "result.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    print(f"REVIEW COMPILATION: {len(files)} Markdown sources, {media_count} images, {draw_count} placements")
+    edition = Path(tempfile.mkdtemp(prefix="CAI-markdown-", dir=output))
+    source = edition / "source"
+    source.mkdir()
+    manifest = {}
+    excluded = {}
+    for relative, oid in entries:
+        data = git(root, "cat-file", "blob", oid)
+        if PurePosixPath(relative).suffix.casefold() in EXCLUDED:
+            excluded[relative] = {"git_blob": oid, "sha256": digest(data)}
+            continue
+        destination = source.joinpath(*PurePosixPath(relative).parts)
+        if not destination.resolve().is_relative_to(source.resolve()):
+            raise ValueError(f"Path outside export: {relative}")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with destination.open("xb") as f:
+            f.write(data)
+        manifest[relative] = {"git_blob": oid, "sha256": digest(data)}
+    if staged != git(root, "ls-files", "--stage", "-z") or head != git(root, "rev-parse", "HEAD").decode().strip():
+        raise RuntimeError("Index or HEAD changed; no successful receipt issued")
+    for relative, evidence in manifest.items():
+        if digest((source / relative).read_bytes()) != evidence["sha256"]:
+            raise RuntimeError(f"Export hash mismatch: {relative}")
+    md = sorted(p for p in manifest if p.endswith(".md"))
+    idx = ["# CAI-EXPERT-LAB — Markdown review snapshot", "",
+           "Index bytes, not unstaged working files. Research review only; HOLD.",
+           "", "[Repository README](source/README.md)", "",
+           f"Source HEAD: `{head}`", "", "## Markdown sources", ""]
+    idx.extend(f"- [{p}](source/{p.replace(' ', '%20')})" for p in md)
+    idx.extend(["", "## Historical non-Markdown publications excluded", "",
+                "Retained in Git; not copied or declared canonical. Links to these files may not resolve offline."])
+    idx.extend(f"- `{p}` — SHA-256 `{v['sha256']}`" for p, v in excluded.items())
+    (edition / "INDEX.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
+    receipt = {"status": "MARKDOWN_REVIEW_ONLY", "source_head": head,
+               "index_listing_sha256": digest(staged), "markdown_sources": len(md),
+               "files": manifest, "historical_excluded": excluded}
+    with (edition / "result.json").open("x", encoding="utf-8") as f:
+        json.dump(receipt, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"MARKDOWN REVIEW: {len(md)} Markdown sources, {len(manifest)} files; {len(excluded)} legacy exclusions")
     print(edition)
     return edition
 

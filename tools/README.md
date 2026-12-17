@@ -6,11 +6,11 @@ Owner: Antonio José Socorro Marín. These utilities support private research re
 
 | Tool | Inputs / prerequisites | Outputs and side effects | Acceptance / stop condition |
 |---|---|---|---|
-| [build-publication.ps1](build-publication.ps1) / [build_publication.py](build_publication.py) | Git checkout; Python 3.11+, Pandoc, Inkscape; PowerShell for wrapper | New unique output subdirectory with review DOCX, AST, rendered PNGs and result.json | All tracked Markdown and 16 SVGs in three views each; 16 embedded media and 48 placements. Missing local resource or warning from Pandoc is an error. Never overwrite a previous edition. |
+| [build-publication.ps1](build-publication.ps1) / [build_publication.py](build_publication.py) | Git checkout; Python 3.11+; PowerShell for wrapper | Unique Markdown review directory, preserved source paths and SHA-256 receipt | Exact index bytes; no generated PDF/DOCX. Legacy publications remain in Git and are recorded as excluded. |
 | [md-structure.py](md-structure.py) | One or more Markdown inputs; Python | Reports word-sequence comparison; no writes | Exit 0 only when all comparisons pass, 1 on mismatch, 2 for missing arguments. Does not prove semantic or rendered equivalence. |
 | [mutation-check.py](mutation-check.py) | Implementation directory and relative pytest test selections; Python and reviewed test dependencies | Baseline and 28 one-rule mutants in temporary copies with sibling docs; prints outcomes | No score if baseline fails; only actual pytest test failures count as killed. ERROR, INVALID or SURVIVED cause nonzero exit; no source modification. |
 | [repository-check.py](repository-check.py) | Git checkout, Python | Static inventory, path, MCP registration and sector relationship checks | Reports exact mismatches; not a security or compliance test. |
-| [test-tools.py](test-tools.py) | Python standard library | Temporary fixtures for helper functions | Unit regressions must pass. Not an execution test of Pandoc or pytest. |
+| [test-tools.py](test-tools.py) | Python standard library | Temporary fixtures for helper functions | Unit regressions must pass. Not a full execution test of pytest or Rust. |
 
 From the repository root:
 
@@ -22,16 +22,13 @@ python tools/mutation-check.py CAI-Engine/implementation tests/TEST_SPECIFICATIO
 python tools/build_publication.py
 ```
 
-The publication builder replaces the former destructive output-directory
-cleanup with a new review directory for each run. A compiled document is
-not a copyright filing, approved deposit or release. The receipt records
-the actual source digests and checkout status. Local diagrams are rasterized
-for Word; the original SVGs are unchanged. Mermaid blocks remain editable
-source text. GitHub's live CI badge is intentionally not downloaded into an
-offline document. For official deposit or disclosure, inspect the intended
-content, permissions and document rendering separately. The GitLab recipe
-invokes the wrapper and retains successful artifacts only; this does not
-establish that GitLab has executed it.
+The publication builder exports a snapshot of tracked index blobs into a new
+review directory, preserving Markdown, SVG and supporting source paths.
+It does not convert to Word or PDF, install tools, or delete older editions.
+The receipt records SHA-256, Git blob identity and the source HEAD. Legacy
+binary publications are not exported and remain preserved in Git; their
+offline links may be unavailable. This is not a filing or release.
+GitLab retains the Markdown snapshot only after successful execution.
 
 ## Reference engine and MCP
 
@@ -40,8 +37,8 @@ establish that GitLab has executed it.
 [Engine tests](../CAI-Engine/implementation/tests/)
 
 The Python reference server registers exactly four callable MCP tools.
-The 11 CLI commands operate on a local runtime; the approval label is not
-authentication and no external actuator is invoked.
+The 12 CLI commands operate on a local runtime; the signature gate verifies
+laboratory key possession, not operational identity. No external actuator is invoked.
 
 | Demo script | Purpose and effect boundary |
 |---|---|
@@ -103,3 +100,8 @@ Neither establishes effective branch protection, independent review or
 production qualification.
 
 Copyright (c) 2025 Antonio José Socorro Marín. CAI-EXPERT-LAB. All Rights Reserved.
+
+CHG-CAI-ASSURANCE-006 adds [the exact pytest outcome gate](check-assurance006-results.py).
+The candidate requires 734 passing cases and the four specifically identified
+strict expected failures, not arbitrary skips. CI and the standalone review
+runner use this same JUnit contract; it does not establish external anchoring.

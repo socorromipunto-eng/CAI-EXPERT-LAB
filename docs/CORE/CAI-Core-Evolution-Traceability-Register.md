@@ -217,6 +217,11 @@ paths, evidence, review and rollback. This entry does not change Core v0.1,
 the lifecycle, engine rules, regional or legal authority. Approval and
 publication of this candidate are separate human decisions.
 
+[CHG-CAI-ASSURANCE-006](../../audits/CHG-CAI-ASSURANCE-006.md) is a proposed
+reference implementation correction for unclassified USA governance context
+and scoped laboratory approval signatures. It does not modify Core v0.1 or
+grant operational authority. Owner and independent acceptance remain pending.
+
 Status  
 
 Status: Draft – Evolution Traceability Register Established  

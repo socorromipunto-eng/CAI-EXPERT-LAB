@@ -52,10 +52,12 @@ these mappings do not establish regulatory compliance.
 The framework version, engine package version and security-specification
 version are separate. A correction kit version is not a framework release.
 The reference engine records local decisions; an `EXECUTED` result does not
-prove an external actuator ran. A `--by` value is an attribution claim, not
-authenticated identity. The engine now records expiry for pending approvals
-and revalidates state and policy when approval is submitted; this does not
-authenticate the approver or make facts fresh across incidents. Externally
+prove an external actuator ran. CHG-CAI-ASSURANCE-006 introduces a local
+laboratory signature gate for approval and denial; a caller-supplied name is
+no longer accepted. This requires a pinned public-key registry, a separate
+approval key and a fresh signed decision. It does not establish operator
+identity, independent trust, incident-bound facts or an enforced security
+boundary. Externally
 anchored evidence remains unresolved. The local hash chain cannot detect every
 tail truncation or whole-chain rewrite by a writer with sufficient access.
 Four strict expected-failure cases remain: three tail-truncation cases and one
@@ -146,19 +148,18 @@ safety constraints and exit criteria. No state is ever inferred.
 ## What makes it different
 
 - **Implemented local gates.** The reference engine evaluates policy and
-  safety conditions for submitted actions and records approval labels. These
-  labels do not authenticate an approver or establish authorization outside
-  the reference runtime.
+  safety conditions for submitted actions and requires a verified laboratory
+  signature for pending decisions. Key possession is not human identity or
+  authorization outside the reference runtime.
 - **Advisory AI design.** Implemented confidence and explainability gates
   can reject submitted proposals. The runtime governs calls made through its
   interfaces; it cannot constrain a client acting through another path.
 - **Human oversight requirement.** The framework requires human oversight.
-  The reference engine can require a local approval label for implemented
-  escalation cases, records pending-approval expiry, and revalidates policy
-  state when approval is submitted. It does not authenticate the approver.
-  A missing-sector escalation is covered by a regression test for the tested
-  USA/OT scenario; sector context remains caller supplied and is not a trusted
-  asset or jurisdiction classification.
+  Pending approvals expire and are bound to the decision, runtime, state
+  and fact revision. Unresolved USA sector labels are UNCLASSIFIED, not
+  NON_CRITICAL; high-impact contexts without classification are blocked.
+  Sector context remains caller-supplied, not a trusted asset classification.
+  See [change record](audits/CHG-CAI-ASSURANCE-006.md).
 - **Local hash-chain verification.** Verification checks hashes and links
   of the records present. It detects hash/link inconsistencies but does not
   establish completeness: tail removal, an absent log, or whole-chain rewriting
@@ -198,8 +199,9 @@ LICENSE.md     Reference-Only Governance Framework License v1.0
 
 ## The execution engine (quickstart)
 
-The engine is in `CAI-Engine/implementation/`. The core is **pure Python
-(3.11+), no dependencies**; only the optional MCP server needs `mcp`.
+The engine is in `CAI-Engine/implementation/`. The core is Python 3.11+. Basic evaluation uses the standard library; signed
+laboratory approvals require the pinned optional `cryptography` provider,
+and the optional MCP server requires `mcp`.
 
 Running the engine is permitted only for private, non-commercial evaluation
 and academic review, under Section 4A of `LICENSE.md`. Any operational,

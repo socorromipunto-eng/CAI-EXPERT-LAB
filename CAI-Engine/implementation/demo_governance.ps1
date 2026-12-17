@@ -149,15 +149,6 @@ try {
   },
   {
     "args": [
-      "approve",
-      "$pending",
-      "--by",
-      "fixture-operator"
-    ],
-    "expect": "EXECUTED"
-  },
-  {
-    "args": [
       "verify"
     ],
     "expect": "VERIFY"
@@ -199,5 +190,5 @@ try {
         Write-CAIMessage $text 'Read'
     }
     Write-CAIMessage ('DEMO_PASS. Isolated fixture/report: '+$demoRoot) 'Read'
-    Write-CAIMessage 'NOTICE: Fixture approval labels do not authenticate a human or authorize external effects.' 'Notice'
+    Write-CAIMessage 'NOTICE: Pending approvals are intentionally retained; the signed laboratory path is verified separately. No external effects.' 'Notice'
 } finally { Pop-Location }

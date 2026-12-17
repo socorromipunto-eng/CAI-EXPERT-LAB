@@ -70,3 +70,13 @@ statement in all 383 Markdown sources is current, or that obsolete reports
 should be overwritten. Their original dates and claims remain available for
 audit. New regulatory assertions require official current-source verification
 and applicability decisions; none are introduced by this correction.
+
+## CHG-CAI-ASSURANCE-006 candidate (not a main observation)
+
+The [change record](../audits/CHG-CAI-ASSURANCE-006.md) tracks the correction
+against the signed 005 candidate. The candidate adds one CLI command (12
+total) and retains four MCP tools. It blocks high-impact unclassified USA
+proposals and verifies scoped, fresh Ed25519 SSHSIG statements in the
+laboratory. The independent trust registry, hybrid signatures, external
+evidence anchor, incident-bound telemetry, deployed MCP boundary and all
+release gates remain open. The dated main baseline above is preserved.

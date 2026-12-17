@@ -52,7 +52,7 @@ def main():
     commands = {n.args[0].value for n in ast.walk(cli)
                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                 and n.func.attr == "add_parser" and n.args and isinstance(n.args[0], ast.Constant)}
-    require(commands == {"init", "status", "set", "ingest", "propose", "govern", "approve",
+    require(commands == {"init", "status", "set", "ingest", "propose", "govern", "approval-request", "approve",
                          "deny", "transition", "verify", "report"}, "CLI interface drift")
     lab = ROOT / "labs/ai/sector-mcp"
     cat = json.loads((lab / "contracts/sector-catalogue.json").read_text(encoding="utf-8"))

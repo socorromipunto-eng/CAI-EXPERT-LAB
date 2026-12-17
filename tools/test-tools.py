@@ -45,6 +45,31 @@ class ToolTests(unittest.TestCase):
                 self.assertEqual(original.count(old), 1)
                 compile(original.replace(old, new), file, "exec")
 
+    def test_markdown_snapshot_uses_index_bytes(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            root.mkdir()
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "README.md").write_text("original", encoding="utf-8")
+            (root / "old.pdf").write_bytes(b"legacy")
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            # Isolated fixture only, in-memory identity local to this command.
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture",
+                            "-c", "user.email=fixture@example.invalid", "-c",
+                            "commit.gpgsign=false", "commit", "-qm", "fixture"], check=True)
+            (root / "README.md").write_text("unstaged", encoding="utf-8")
+            (root / "untracked.md").write_text("excluded", encoding="utf-8")
+            edition = publication.build(root, Path(tmp) / "output")
+            self.assertEqual((edition / "source/README.md").read_text(), "original")
+            self.assertFalse((edition / "source/old.pdf").exists())
+            self.assertFalse((edition / "source/untracked.md").exists())
+            import json
+            result = json.loads((edition / "result.json").read_text())
+            self.assertIn("old.pdf", result["historical_excluded"])
+            self.assertEqual(result["files"]["README.md"]["sha256"],
+                             publication.digest(b"original"))
+
     def test_local_resource_boundary(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

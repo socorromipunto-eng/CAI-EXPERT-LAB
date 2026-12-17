@@ -28,7 +28,8 @@ from . import eu_ai_act, usa
 from .core import ActionCategory, is_finite_number
 from .engine import CAIEngine, EngineError
 from .eu_ai_act import AIContext
-from .gates import Decision, GateResult
+from .evidence import EvidenceBusyError, EvidenceError
+from .gates import BLAST_RADIUS_ESCALATE, Decision, GateResult
 from .nist_ai_rmf import rmf_trace
 
 
@@ -71,11 +72,18 @@ class GovernedAgent:
                 provenance=str(ai.get("provenance", "")),
                 action_is_ot=action_is_ot, action_destructive=action_destructive,
                 prohibited=ctx.prohibited_practice, prohibited_reason=ctx.prohibited_reason)
-            unknown_risk_context = not cls.sector_key and (action_is_ot or action_destructive)
+            unknown_risk_context = not cls.sector_key and (
+                action_is_ot or action_destructive or ctx.safety_component or ctx.affects_essential_services
+                or action.affects_privileged_accounts or action.blast_radius > BLAST_RADIUS_ESCALATE
+                or ctx.biometric or ctx.law_enforcement
+                or action.normalized_category() != ActionCategory.OBSERVE)
             if unknown_risk_context:
                 results.append(GateResult(
-                    "usa.unknown_sector_context", Decision.ESCALATE,
-                    "sector context is unknown for an OT or destructive action; require human review"))
+                    "usa.unknown_sector_context", Decision.DENY,
+                    "unclassified high-impact context; require verified classification and resubmission"))
+            if not cls.sector_key and not unknown_risk_context:
+                results.append(GateResult("usa.unclassified_observe", Decision.ALLOW,
+                                          "classification unknown; observation-only reference evaluation"))
             block = {
                 "framework": "CAI-USA (NIST AI RMF / NIST AI 600-1 / NSM-22)",
                 "jurisdiction": "USA",
@@ -193,6 +201,14 @@ class GovernedAgent:
         return record
 
     def govern(self, proposal: dict, jurisdiction: str | None = None) -> dict:
+        # One writer critical section covers evaluation and durable disposition.
+        try:
+            with self.engine.evidence.writer_lock():
+                return self._govern_locked(proposal, jurisdiction)
+        except (EvidenceBusyError, EvidenceError, OSError) as exc:
+            raise EngineError("governance evidence unavailable; SAFE_HALT") from exc
+
+    def _govern_locked(self, proposal: dict, jurisdiction: str | None) -> dict:
         try:
             record = self.evaluate_proposal(proposal, jurisdiction)
         except (EngineError, TypeError, ValueError, OverflowError) as exc:

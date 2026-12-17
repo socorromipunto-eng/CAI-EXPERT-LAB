@@ -6,6 +6,8 @@
 | Record | Scope |
 |---|---|
 | [Historical publication reconciliation](PUBLICATION-RECONCILIATION-2026-12-14.md) | 20 observed commits through the PR #5 merge; no retroactive approval |
+| [Consolidated correction proposal](CHG-CAI-CONSOLIDATED-007-PROPOSAL.md) | 005/006, Markdown, MCP initialization and methodology reconciliation; HOLD |
+| [Governance and signed approvals](CHG-CAI-ASSURANCE-006.md) | Candidate A01 and laboratory A02 correction; HOLD |
 | [Repository documentation and tools](CHG-CAI-REPOSITORY-DOCS-005.md) | Current correction candidate and validation |
 | [Recovery](CHG-CAI-RECOVERY-001.md) | Provenance and recovery |
 | [Governed LLM provenance](CHG-CAI-GLLM-GOV-001.md) | G15 proposal; retained original state |

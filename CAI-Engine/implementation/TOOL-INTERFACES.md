@@ -8,7 +8,7 @@ validation. This register neither extends permissions nor activates a service.
 ## CLI contract
 
 Global option: `--home` selects the local runtime directory (default
-`cai_runtime`). Use a new disposable path for experiments. The CLI parses
+`cai_runtime`). Global `--approval-registry` selects the pinned public-key registry for laboratory approvals. Use a new disposable path for experiments. The CLI parses
 JSON proposal/event files and writes decisions to the local runtime where
 required. Existing retained evidence must not be used as a test runtime.
 
@@ -20,8 +20,9 @@ required. Existing retained evidence must not be used as a test runtime.
 | ingest | JSON event file | Validates input/freshness and records accepted or rejected event |
 | propose | JSON action file | Evaluates state, gates and oversight; records local disposition |
 | govern | JSON proposal file; optional --jurisdiction EU/USA | Applies jurisdiction and engine gates; records local disposition |
-| approve | action_id, --by label | Revalidates pending decision and expiry; records outcome. Not identity authentication |
-| deny | action_id, --by label, optional --reason | Records local denial of a pending decision |
+| approval-request | action_id, APPROVE or DENY, --out new file, optional --reason | Displays pending record and writes exact signing bytes |
+| approve | action_id, --statement file, --signature file | Checks scoped signature, expiry, runtime and revision; revalidates policy; records local outcome |
+| deny | action_id, --statement file, --signature file | Checks scoped signature, expiry, runtime and revision; records local denial |
 | transition | state | Checks entry conditions and records allowed/blocked transition |
 | verify | none | Checks the present local evidence chain; cannot establish complete history |
 | report | optional --out file | Returns or writes Markdown report; may expose synthetic decision records |
@@ -34,9 +35,9 @@ Source: [cli.py](cai_engine/cli.py), [engine.py](cai_engine/engine.py),
 
 Source: [mcp_server.py](cai_engine/mcp_server.py). Transport is stdio,
 with optional MCP SDK. CAI_HOME selects the local runtime. Startup and
-each tool call invoke initialization checking; a missing or erroneous
-state may trigger an initialization attempt. Consequently a name such as
-status or verify does not by itself establish zero filesystem side effects.
+each tool call require an already initialized runtime. Missing or erroneous
+state raises an error; MCP never attempts initialization. Local status
+may still acquire a runtime lock; it is not a strict filesystem read-only API.
 
 | Registered tool | Arguments | Return | Boundary |
 |---|---|---|---|
@@ -47,8 +48,8 @@ status or verify does not by itself establish zero filesystem side effects.
 
 There is no registered MCP approval, denial, execution, shell, network or
 plant-control tool. A client with access to any alternate interface is
-outside this server's enforcement ability. A CLI caller's approval name
-is attribution only; OS or external identity controls are still needed.
+outside this server's enforcement ability. The local CLI verifies a scoped fixture signature; OS and external identity
+controls are still needed.
 The Rust sector catalogue's proposed five-tool interface and 48 operations
 do not alter the four registered Python tools.
 

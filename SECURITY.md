@@ -75,3 +75,16 @@ do not use packaging as a cleanup operation. Use a dedicated disposable
 runtime for demonstrations; an initialized reference MCP server may write
 local state during startup or tool calls. No tool in this register expands
 the owner's authority or establishes a production security boundary.
+
+## Signed reference approvals (CHG-CAI-ASSURANCE-006)
+
+The [lab procedure](CAI-Engine/implementation/APPROVAL-LAB.md) uses a separate
+Ed25519 approval key, a pinned fixture registry, scoped short-lived statements
+and an in-process signature verifier. A label alone cannot complete a pending
+decision. Do not reuse Git signing keys or commit private keys. A registry
+controlled by the same host is not an independent trust authority. Protect
+and provision it outside the governed client; treat changes, expiry and
+revocation as stop/reprovision events. No external authority, live key rotation,
+human presence proof, PQ approval signature or enforcement against hostile
+local code is claimed. Retain rejected and accepted events privately.
+Production and external actuation remain HOLD.

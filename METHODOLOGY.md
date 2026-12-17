@@ -68,7 +68,8 @@ with entry conditions, permitted actions, constraints and exit criteria; invalid
 or unsafe transitions are prohibited; human authority is preserved for
 high-impact actions; and no autonomous destructive action is permitted by
 default. These semantics are defined in `CAI-Core-Execution-Model.md` and
-enforced by the execution engine (`CAI-Engine/implementation/`).
+partly evaluated by the local reference engine (`CAI-Engine/implementation/`);
+this does not establish external enforcement or continuous trusted context.
 
 ## 4. Engineering and assurance rigor (NASA-aligned)
 
@@ -90,11 +91,13 @@ These map directly onto capabilities CAI already defines:
 
 | CAI capability | NASA-rigor counterpart |
 |---|---|
-| Dual-Audit Pipeline (`CAI-Core-Dual-Audit-Pipeline.md`) | Independent Verification & Validation (IV&V) |
+| Dual-Audit Pipeline (`CAI-Core-Dual-Audit-Pipeline.md`) | Verification and validation discipline; independence must be separately demonstrated |
 | Evolution Traceability Register | Requirements/decision traceability and milestone governance |
 | Continuous validation at execution boundaries | Verification & validation discipline |
 | Core Integrity & Self-Defense Governance | Configuration control and assurance of the baseline |
 | Evidence generation (hash-chained, in the engine) | Objective, auditable assurance evidence |
+
+A dual internal review is not itself independent IV&V.
 
 The intent is explicit: **adopt the assurance discipline of a high-reliability
 engineering organization**, expressed for cyber-AI governance.
