@@ -86,7 +86,7 @@ Table 3 — Framework obligation areas and the decision-time control CAI adds.
 | Control of gates, valves and generating units (SP 800-82, Dams C2M2) | An AI-proposed containment, eradication or destructive action on spillway SCADA at Purdue level 0 to 2 is escalated by the sector OT gate and by safety.ot_ics; it cannot execute without a human. | Implemented |
 | Assurance for a CATASTROPHIC-consequence sector | AI proposals below confidence 0.95 or with drift above 0.15 are denied. | Implemented |
 | Incident reporting (NERC CIP-008; CIRCIA when final) | Every governed decision is recorded with gate results, reasons, sector, SRMA and approver in a hash-chained log, which gives the decision part of the history an incident report needs. The log is tamper-evident for single records and not signed. | Partial |
-| Internal network security monitoring (NERC CIP-015) | Not addressed: telemetry is ingested and validated but does not enter decisions (xfail AUD-07). | Not addressed |
+| Internal network security monitoring (NERC CIP-015) | Not addressed: telemetry ingestion validates freshness, but accepted telemetry is not bound to a decision; no operational network-monitoring coverage is demonstrated. | Not addressed |
 | Decision integrity over time (not addressed by the frameworks) | Revalidation of a pending decision at approval and before dispatch, and environmental state from signed sources, so that a decision approved under one situation is not executed under another. | Specified (SR-06 to SR-11, SR-13); approve() does not revalidate today (xfail T-09) |
 
 ## 5. Worked examples
@@ -104,10 +104,10 @@ Gate meanings: `usa.nist_ai_rmf`: NIST AI RMF governance recorded (informational
 
 ## 6. Gaps and limits
 
-- Environmental state does not enter the decision: accepted telemetry is recorded but not used, and its age is not checked (xfail AUD-07, CAI-USA-NIST-Map section 9).
+- Environmental state is not bound to the decision: the laboratory ingestion path validates telemetry age and future skew and records accepted events, but the decision does not consume a required, authenticated ESA evidence set. Freshness validation alone does not establish execution-time environmental admissibility (CAI-USA-NIST-Map section 9).
 - Entry conditions, AI confidence, drift and deployment context are declared by the caller, not observed by the engine.
 - The engine records decisions; it does not perform any action on sector systems. Adapters that would act are specified (CAI-ENG-SEC-001 Core SR-21), not implemented.
-- Approvers are names, not authenticated identities; approvals and evidence are not signed (SR-14, SR-19, SR-20).
+- Laboratory approval and denial statements are verified against scoped, locally configured Ed25519 keys and checked for decision binding, expiry and replay. This demonstrates key possession, not independently verified human identity, user presence or production trust. The evidence chain remains locally hash-chained without an independent continuity anchor; full SR-14, SR-19 and SR-20 assurance remains open.
 - A proposal is evaluated under the USA profile only if it states the USA jurisdiction (or the caller passes it); without it the engine applies the EU profile and no usa.* gate runs.
 - Under the April 2024 CIRCIA proposal there is no Dams-specific criterion; dam owners would be covered through the size test or another criterion. The final rule may differ.
 

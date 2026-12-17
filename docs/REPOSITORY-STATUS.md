@@ -1,3 +1,22 @@
+# Repository state — post-PR #6 observation
+
+Observation date: 2026-12-16. Reviewed source: `main` at `88e834b6d28f2f5c6df805bb81ce93cb2280692c`; candidate `b4575eeb649cedf36dc68157b34b446289717423`. The candidate and merge have the same repository tree `c7d40b791d028114cc5f19f70db74ca94a27b3af`. Both commits have GitHub-verified signatures. This is a dated observation, not a release, a new normative freeze, or an independent review.
+
+| Item | Observed post-PR #6 state |
+|---|---|
+| CI | Workflow run 38: 8/8 successful checks, including six Python OS/version environments each reporting 734 passes and 4 strict XFAIL cases |
+| Inventory | 624 tracked files, 394 Markdown files at the reviewed commit; counts exclude this proposed reconciliation |
+| Interfaces | 12 CLI commands, 4 MCP tools; local reference engine only |
+| Sector scope | 16 draft application profiles; 14 historical sector overlay directories plus separate aviation profile; [crosswalk](USA/README.md) |
+| Sector evidence | 144 synthetic observations; 144 domain trials NOT RUN; 48 proposed observation operations, not operational MCP services |
+| Laboratory approval | Scoped Ed25519 SSHSIG verification, local decision binding, expiry and replay checks; no independently verified human identity or production trust |
+| Evidence continuity | Four strict XFAIL cases: three tail-truncation variants and one whole-chain rewrite; no independent external continuity anchor |
+| Final assurance | HOLD: independent review evidence and domain/operational qualification are unresolved; no deployment or certification authorization |
+
+The previous dated main observation and candidate description below are preserved as historical records. The change register must record any subsequent owner authorization and independently reviewed corrective candidate against its own exact commit; this note does not manufacture a historical approval.
+
+---
+
 # Repository state — post-PR #5
 
 Owner: Antonio José Socorro Marín. Observation date: 2026-12-14.

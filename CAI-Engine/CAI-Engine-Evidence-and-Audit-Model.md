@@ -124,7 +124,7 @@ For safety-gated actions, evidence must include:
 - Approval authority
 - Override conditions if applied
 
-Safety decisions are irreversible and immutable.
+Safety decisions are intended to remain historically traceable; corrections require new records rather than silent overwrite. The laboratory evidence chain does not establish immutability or external-action irreversibility (SR-19).
 
 ## 9. Human Oversight Evidence
 

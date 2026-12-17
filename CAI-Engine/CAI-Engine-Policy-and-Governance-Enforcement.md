@@ -160,7 +160,7 @@ Every policy evaluation produces evidence records including:
 - Decision rationale
 - Timestamped context
 
-Policy decisions are auditable and immutable.
+Policy decisions are intended to remain auditable through append-only records; laboratory evidence does not establish immutability (SR-19).
 
 ## 12. Standards Alignment
 

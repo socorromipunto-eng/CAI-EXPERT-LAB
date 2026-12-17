@@ -4,8 +4,8 @@
 [Change and audit register](../audits/README.md)
 
 - [Core](CORE/README.md): framework definitions, integrity, lifecycle, taxonomy, authority and evolution.
-- [USA](USA/): regional baseline and historical [sector overlays](USA/sectors/).
-- [USA sector applications](USA/sector-frameworks/README.md): 16 profiles, two engine examples per profile, design sheets and diagrams.
+- [USA](USA/README.md): regional baseline, application-to-overlay crosswalk and historical [sector overlays](USA/sectors/).
+- [USA sector applications](USA/sector-frameworks/README.md): 16 draft applications, two engine examples per application, design sheets and diagrams.
 - [EU](EU/): regional baseline and risk/proportionality documents.
 - [External](EXTERNAL/): reference and foundational architecture.
 - [Engine design and specifications](../CAI-Engine/): distinct from the actual [Python implementation](../CAI-Engine/implementation/).
